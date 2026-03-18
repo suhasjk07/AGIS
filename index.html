@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEGIS | Advanced Electronic Global Intelligence System</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-0: #000a0f;
+  --bg-1: #010d14;
+  --bg-2: #041520;
+  --bg-3: #071c2a;
+  --panel: rgba(4,18,28,0.92);
+  --border: rgba(0,210,255,0.25);
+  --border-hi: rgba(0,245,255,0.7);
+  --c: #00f5ff;
+  --g: #00ff41;
+  --r: #ff2244;
+  --a: #ffb400;
+  --p: #cc00ff;
+  --b: #0066ff;
+  --t1: #cceeff;
+  --t2: #5090a8;
+  --t3: #204050;
+  --fnt-hd: 'Orbitron', monospace;
+  --fnt-mono: 'Share Tech Mono', monospace;
+  --fnt-body: 'Rajdhani', sans-serif;
+  --shadow-c: 0 0 8px rgba(0,245,255,0.6),0 0 20px rgba(0,245,255,0.3);
+  --shadow-g: 0 0 8px rgba(0,255,65,0.6),0 0 20px rgba(0,255,65,0.25);
+  --shadow-r: 0 0 8px rgba(255,34,68,0.7),0 0 20px rgba(255,34,68,0.35);
+  --shadow-a: 0 0 8px rgba(255,180,0,0.6);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg-0);color:var(--t1);font-family:var(--fnt-body);}
+
+/* SCANLINE OVERLAY */
+body::before{
+  content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.04) 2px,rgba(0,0,0,0.04) 4px);
+  pointer-events:none;z-index:9999;animation:scanMove 8s linear infinite;
+}
+body::after{
+  content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+  background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,0.5) 100%);
+  pointer-events:none;z-index:9998;
+}
+@keyframes scanMove{0%{background-position:0 0}100%{background-position:0 40px}}
+
+/* LAYOUT */
+.app{display:grid;grid-template-rows:52px 1fr 160px;grid-template-columns:260px 1fr 280px;height:100vh;gap:2px;padding:2px;background:#000;}
+
+/* HEADER */
+.hdr{grid-column:1/-1;grid-row:1;display:flex;align-items:center;background:var(--bg-2);border:1px solid var(--border);padding:0 16px;gap:20px;position:relative;overflow:hidden;}
+.hdr::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--c),transparent);}
+.logo{font-family:var(--fnt-hd);font-size:18px;font-weight:900;letter-spacing:4px;color:var(--c);text-shadow:var(--shadow-c);white-space:nowrap;}
+.logo span{color:var(--t2);font-size:9px;letter-spacing:2px;display:block;margin-top:-2px;}
+.hdr-div{width:1px;height:30px;background:var(--border);}
+.sys-status{display:flex;gap:16px;align-items:center;}
+.status-pill{display:flex;align-items:center;gap:6px;font-family:var(--fnt-mono);font-size:10px;color:var(--t2);}
+.status-pill .dot{width:7px;height:7px;border-radius:50%;animation:pulse 1.5s ease-in-out infinite;}
+.dot-g{background:var(--g);box-shadow:var(--shadow-g);}
+.dot-r{background:var(--r);box-shadow:var(--shadow-r);}
+.dot-a{background:var(--a);box-shadow:var(--shadow-a);}
+.dot-c{background:var(--c);box-shadow:var(--shadow-c);}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:20px;}
+.threat-level{font-family:var(--fnt-hd);font-size:10px;padding:4px 12px;border:1px solid;letter-spacing:2px;}
+.tl-elevated{color:var(--a);border-color:var(--a);background:rgba(255,180,0,0.08);animation:glowAmber 2s ease-in-out infinite;}
+.tl-critical{color:var(--r);border-color:var(--r);background:rgba(255,34,68,0.1);animation:glowRed 1s ease-in-out infinite;}
+@keyframes glowAmber{0%,100%{box-shadow:var(--shadow-a)}50%{box-shadow:none}}
+@keyframes glowRed{0%,100%{box-shadow:var(--shadow-r)}50%{box-shadow:none}}
+.clock{font-family:var(--fnt-mono);font-size:13px;color:var(--c);text-shadow:var(--shadow-c);}
+.clock-label{font-size:8px;color:var(--t3);letter-spacing:2px;display:block;text-align:right;}
+
+/* ALERT MARQUEE */
+.alert-marquee{flex:1;overflow:hidden;position:relative;}
+.alert-marquee-inner{white-space:nowrap;font-family:var(--fnt-mono);font-size:10px;color:var(--a);animation:marquee 30s linear infinite;}
+@keyframes marquee{0%{transform:translateX(100%)}100%{transform:translateX(-200%)}}
+
+/* PANEL BASE */
+.panel{background:var(--panel);border:1px solid var(--border);position:relative;overflow:hidden;}
+.panel-hdr{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(0,30,50,0.6);border-bottom:1px solid var(--border);}
+.panel-title{font-family:var(--fnt-hd);font-size:10px;font-weight:700;letter-spacing:2px;color:var(--c);}
+.panel-badge{font-family:var(--fnt-mono);font-size:9px;padding:2px 6px;border:1px solid;border-radius:2px;}
+.badge-r{color:var(--r);border-color:var(--r);background:rgba(255,34,68,0.1);}
+.badge-g{color:var(--g);border-color:var(--g);background:rgba(0,255,65,0.08);}
+.badge-a{color:var(--a);border-color:var(--a);background:rgba(255,180,0,0.08);}
+.badge-c{color:var(--c);border-color:var(--c);background:rgba(0,245,255,0.06);}
+.corner-tl,.corner-tr,.corner-bl,.corner-br{position:absolute;width:10px;height:10px;pointer-events:none;z-index:5;}
+.corner-tl{top:0;left:0;border-top:2px solid var(--c);border-left:2px solid var(--c);}
+.corner-tr{top:0;right:0;border-top:2px solid var(--c);border-right:2px solid var(--c);}
+.corner-bl{bottom:0;left:0;border-bottom:2px solid var(--c);border-left:2px solid var(--c);}
+.corner-br{bottom:0;right:0;border-bottom:2px solid var(--c);border-right:2px solid var(--c);}
+
+/* LEFT PANEL */
+.left-panel{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:2px;overflow:hidden;}
+.threats-list{flex:1;overflow-y:auto;padding:4px;}
+.threats-list::-webkit-scrollbar{width:3px;}
+.threats-list::-webkit-scrollbar-track{background:transparent;}
+.threats-list::-webkit-scrollbar-thumb{background:var(--c);border-radius:2px;}
+.threat-item{padding:7px 8px;margin-bottom:3px;border-left:2px solid;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;}
+.threat-item::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;transition:opacity 0.2s;}
+.threat-item:hover::before{opacity:1;}
+.ti-critical{border-color:var(--r);background:rgba(255,34,68,0.07);}
+.ti-critical::before{background:rgba(255,34,68,0.05);}
+.ti-high{border-color:var(--a);background:rgba(255,180,0,0.05);}
+.ti-medium{border-color:var(--c);background:rgba(0,245,255,0.04);}
+.ti-low{border-color:var(--t3);background:rgba(0,20,35,0.5);}
+.ti-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+.ti-type{font-family:var(--fnt-hd);font-size:8px;font-weight:700;letter-spacing:1px;}
+.ti-time{font-family:var(--fnt-mono);font-size:8px;color:var(--t2);}
+.ti-src{font-family:var(--fnt-mono);font-size:9px;color:var(--t1);}
+.ti-detail{font-size:9px;color:var(--t2);margin-top:2px;}
+.ti-bar{height:2px;margin-top:5px;background:var(--t3);border-radius:1px;overflow:hidden;}
+.ti-bar-fill{height:100%;transition:width 0.5s;}
+
+/* SYSTEM STATS */
+.sys-stats{padding:8px;display:flex;flex-direction:column;gap:5px;}
+.stat-row{display:flex;align-items:center;gap:8px;}
+.stat-label{font-family:var(--fnt-mono);font-size:9px;color:var(--t2);width:55px;}
+.stat-bar{flex:1;height:6px;background:var(--bg-3);border-radius:3px;overflow:hidden;position:relative;}
+.stat-fill{height:100%;border-radius:3px;transition:width 0.5s;position:relative;}
+.sf-c{background:linear-gradient(90deg,#004466,var(--c));}
+.sf-g{background:linear-gradient(90deg,#003300,var(--g));}
+.sf-a{background:linear-gradient(90deg,#332200,var(--a));}
+.sf-r{background:linear-gradient(90deg,#330011,var(--r));}
+.stat-val{font-family:var(--fnt-mono);font-size:9px;color:var(--c);width:32px;text-align:right;}
+
+/* INCIDENTS */
+.incidents-list{padding:4px;overflow-y:auto;flex:1;}
+.incidents-list::-webkit-scrollbar{width:3px;}
+.incidents-list::-webkit-scrollbar-thumb{background:var(--t3);}
+.incident-item{display:flex;gap:8px;padding:5px 6px;margin-bottom:2px;background:rgba(0,15,25,0.6);border:1px solid var(--bg-3);font-size:9px;}
+.inc-time{font-family:var(--fnt-mono);color:var(--t2);white-space:nowrap;}
+.inc-msg{font-family:var(--fnt-mono);color:var(--t1);}
+.inc-critical .inc-msg{color:var(--r);}
+.inc-warn .inc-msg{color:var(--a);}
+.inc-info .inc-msg{color:var(--c);}
+.inc-success .inc-msg{color:var(--g);}
+
+/* MAIN CENTER PANEL */
+.center-panel{grid-column:2;grid-row:2;display:flex;flex-direction:column;overflow:hidden;}
+.tab-bar{display:flex;gap:1px;background:var(--bg-0);}
+.tab{padding:8px 16px;font-family:var(--fnt-hd);font-size:8px;font-weight:700;letter-spacing:2px;color:var(--t2);cursor:pointer;border:1px solid transparent;border-bottom:none;transition:all 0.2s;white-space:nowrap;background:var(--bg-2);}
+.tab:hover{color:var(--c);}
+.tab.active{color:var(--c);border-color:var(--border);background:var(--bg-3);text-shadow:var(--shadow-c);}
+.tab-content{flex:1;position:relative;overflow:hidden;}
+.tab-pane{position:absolute;top:0;left:0;width:100%;height:100%;display:none;}
+.tab-pane.active{display:flex;flex-direction:column;}
+
+canvas{display:block;}
+#worldMapCanvas{width:100%;height:100%;}
+#radarCanvas{width:100%;height:100%;}
+
+/* CYBER OPS */
+.cyber-ops{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;height:100%;padding:2px;}
+.co-panel{background:var(--panel);border:1px solid var(--border);padding:10px;overflow:hidden;position:relative;}
+.co-title{font-family:var(--fnt-hd);font-size:9px;font-weight:700;letter-spacing:2px;color:var(--c);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.attack-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.atk-btn{padding:8px 6px;background:rgba(0,20,35,0.8);border:1px solid var(--border);color:var(--t1);cursor:pointer;font-family:var(--fnt-hd);font-size:8px;letter-spacing:1px;text-align:center;transition:all 0.2s;position:relative;overflow:hidden;}
+.atk-btn::after{content:'';position:absolute;top:-100%;left:0;width:100%;height:100%;background:linear-gradient(180deg,transparent,rgba(0,245,255,0.1));transition:top 0.2s;}
+.atk-btn:hover::after{top:0;}
+.atk-btn:hover{border-color:var(--c);color:var(--c);box-shadow:var(--shadow-c);}
+.atk-btn.active-attack{border-color:var(--r);color:var(--r);animation:glowRed 0.5s ease-in-out infinite;background:rgba(255,34,68,0.1);}
+.def-grid{display:flex;flex-direction:column;gap:4px;}
+.def-item{display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(0,15,25,0.7);border:1px solid var(--border);}
+.def-name{font-family:var(--fnt-mono);font-size:9px;color:var(--t1);flex:1;}
+.def-status{font-family:var(--fnt-mono);font-size:9px;padding:2px 6px;border:1px solid;}
+.ds-active{color:var(--g);border-color:var(--g);background:rgba(0,255,65,0.07);}
+.ds-alert{color:var(--a);border-color:var(--a);background:rgba(255,180,0,0.07);animation:pulseText 1s infinite;}
+.ds-breach{color:var(--r);border-color:var(--r);background:rgba(255,34,68,0.1);animation:pulseText 0.5s infinite;}
+@keyframes pulseText{0%,100%{opacity:1}50%{opacity:0.5}}
+.def-toggle{width:28px;height:14px;border:1px solid var(--g);border-radius:7px;cursor:pointer;position:relative;background:rgba(0,255,65,0.1);transition:all 0.3s;}
+.def-toggle::after{content:'';position:absolute;top:2px;left:2px;width:8px;height:8px;border-radius:50%;background:var(--g);transition:left 0.3s;}
+.def-toggle.off{border-color:var(--t3);}
+.def-toggle.off::after{left:16px;background:var(--t3);}
+
+/* THREAT ANALYSIS */
+.threat-analysis{padding:8px;display:flex;flex-direction:column;gap:8px;height:100%;overflow:auto;}
+.ta-charts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;flex:1;}
+.ta-chart{background:var(--panel);border:1px solid var(--border);padding:10px;position:relative;}
+.ta-chart-title{font-family:var(--fnt-hd);font-size:8px;color:var(--c);letter-spacing:1px;margin-bottom:8px;}
+.bar-chart{display:flex;flex-direction:column;gap:5px;flex:1;}
+.bar-row{display:flex;align-items:center;gap:6px;}
+.bar-name{font-family:var(--fnt-mono);font-size:8px;color:var(--t2);width:70px;}
+.bar-track{flex:1;height:12px;background:var(--bg-3);border-radius:2px;overflow:hidden;}
+.bar-fill-a{height:100%;transition:width 1s;background:linear-gradient(90deg,rgba(255,180,0,0.3),var(--a));}
+.bar-fill-r{height:100%;transition:width 1s;background:linear-gradient(90deg,rgba(255,34,68,0.3),var(--r));}
+.bar-fill-c{height:100%;transition:width 1s;background:linear-gradient(90deg,rgba(0,245,255,0.2),var(--c));}
+.bar-fill-g{height:100%;transition:width 1s;background:linear-gradient(90deg,rgba(0,255,65,0.2),var(--g));}
+.bar-fill-p{height:100%;transition:width 1s;background:linear-gradient(90deg,rgba(204,0,255,0.2),var(--p));}
+.bar-num{font-family:var(--fnt-mono);font-size:8px;color:var(--t1);width:25px;text-align:right;}
+.donut-wrapper{display:flex;justify-content:center;align-items:center;flex:1;gap:10px;}
+.donut-legend{display:flex;flex-direction:column;gap:4px;}
+.dl-item{display:flex;align-items:center;gap:5px;font-family:var(--fnt-mono);font-size:8px;color:var(--t2);}
+.dl-dot{width:7px;height:7px;border-radius:50%;}
+#donutCanvas{width:100px;height:100px;}
+
+/* RIGHT PANEL */
+.right-panel{grid-column:3;grid-row:2;display:flex;flex-direction:column;gap:2px;overflow:hidden;}
+.r-tab-bar{display:flex;gap:1px;background:var(--bg-0);}
+.r-tab{flex:1;padding:6px 4px;font-family:var(--fnt-hd);font-size:7px;font-weight:700;letter-spacing:1px;color:var(--t2);cursor:pointer;text-align:center;background:var(--bg-2);border:1px solid transparent;transition:all 0.2s;}
+.r-tab:hover{color:var(--c);}
+.r-tab.active{color:var(--c);border-color:var(--border);background:var(--bg-3);}
+.r-tab-content{flex:1;position:relative;overflow:hidden;}
+.r-tab-pane{position:absolute;top:0;left:0;width:100%;height:100%;display:none;flex-direction:column;padding:4px;gap:3px;overflow-y:auto;}
+.r-tab-pane::-webkit-scrollbar{width:3px;}
+.r-tab-pane::-webkit-scrollbar-thumb{background:var(--t3);}
+.r-tab-pane.active{display:flex;}
+
+/* DRONE PANEL */
+.drone-item{background:var(--panel);border:1px solid var(--border);padding:8px;position:relative;overflow:hidden;}
+.drone-item::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;}
+.drone-status-active::before{background:var(--g);}
+.drone-status-mission::before{background:var(--c);}
+.drone-status-alert::before{background:var(--r);}
+.drone-status-standby::before{background:var(--t3);}
+.di-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.di-name{font-family:var(--fnt-hd);font-size:9px;font-weight:700;color:var(--t1);letter-spacing:1px;}
+.di-id{font-family:var(--fnt-mono);font-size:8px;color:var(--t2);}
+.di-stats{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:5px;}
+.di-stat{font-family:var(--fnt-mono);font-size:8px;}
+.di-stat .l{color:var(--t2);}
+.di-stat .v{color:var(--c);}
+.di-mission{font-family:var(--fnt-mono);font-size:8px;color:var(--a);margin-bottom:5px;}
+.di-battery{height:4px;background:var(--bg-3);border-radius:2px;overflow:hidden;}
+.di-battery-fill{height:100%;transition:width 1s;}
+.drone-btn{padding:3px 8px;font-family:var(--fnt-hd);font-size:7px;letter-spacing:1px;cursor:pointer;border:1px solid var(--c);color:var(--c);background:transparent;transition:all 0.2s;margin-top:5px;margin-right:3px;}
+.drone-btn:hover{background:rgba(0,245,255,0.1);}
+
+/* NAVAL PANEL */
+.naval-item{background:var(--panel);border:1px solid var(--border);padding:7px;}
+.ni-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.ni-name{font-family:var(--fnt-hd);font-size:8px;font-weight:700;color:var(--t1);letter-spacing:1px;}
+.ni-class{font-family:var(--fnt-mono);font-size:8px;color:var(--t2);}
+.ni-stats{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+.ni-stat{font-family:var(--fnt-mono);font-size:8px;color:var(--t2);}
+.ni-stat .v{color:var(--c);}
+.ship-icon{font-size:16px;margin-right:5px;}
+
+/* AIRFORCE PANEL */
+.af-item{background:var(--panel);border:1px solid var(--border);padding:7px;}
+.afi-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.afi-name{font-family:var(--fnt-hd);font-size:8px;font-weight:700;color:var(--t1);}
+.afi-type{font-family:var(--fnt-mono);font-size:7px;color:var(--p);}
+.afi-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;}
+.afi-stat{font-family:var(--fnt-mono);font-size:7px;color:var(--t2);text-align:center;}
+.afi-stat .v{color:var(--a);display:block;font-size:9px;}
+
+/* BOTTOM PANEL */
+.bottom-panel{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:2px;overflow:hidden;}
+.firewall-panel,.terminal-panel{background:var(--panel);border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+
+/* FIREWALL */
+.fw-traffic{flex:1;overflow:hidden;padding:4px;display:flex;flex-direction:column;gap:2px;}
+.fw-row{display:flex;gap:8px;padding:3px 6px;font-family:var(--fnt-mono);font-size:9px;border-left:2px solid;animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
+.fw-allow{border-color:var(--g);background:rgba(0,255,65,0.03);}
+.fw-deny{border-color:var(--r);background:rgba(255,34,68,0.05);}
+.fw-warn{border-color:var(--a);background:rgba(255,180,0,0.04);}
+.fw-col{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fw-action{width:40px;}
+.fw-action-ALLOW{color:var(--g);}
+.fw-action-DENY{color:var(--r);}
+.fw-action-WARN{color:var(--a);}
+.fw-src{width:100px;color:var(--t1);}
+.fw-dst{width:100px;color:var(--t2);}
+.fw-port{width:50px;color:var(--p);}
+.fw-proto{width:40px;color:var(--c);}
+.fw-detail{flex:1;color:var(--t2);}
+.fw-stats-bar{display:flex;gap:12px;padding:4px 8px;background:rgba(0,10,20,0.5);border-top:1px solid var(--border);}
+.fws{font-family:var(--fnt-mono);font-size:9px;}
+.fws-allow{color:var(--g);}
+.fws-deny{color:var(--r);}
+.fws-warn{color:var(--a);}
+
+/* TERMINAL */
+.terminal-output{flex:1;overflow-y:auto;padding:6px;font-family:var(--fnt-mono);font-size:9px;line-height:1.5;}
+.terminal-output::-webkit-scrollbar{width:3px;}
+.terminal-output::-webkit-scrollbar-thumb{background:var(--t3);}
+.term-line{display:flex;gap:8px;padding:1px 0;}
+.term-time{color:var(--t3);white-space:nowrap;}
+.term-sys{color:var(--c);}
+.term-msg{flex:1;}
+.term-critical .term-msg{color:var(--r);}
+.term-warn .term-msg{color:var(--a);}
+.term-info .term-msg{color:var(--t1);}
+.term-success .term-msg{color:var(--g);}
+.term-debug .term-msg{color:var(--t3);}
+.terminal-input{display:flex;padding:4px 6px;border-top:1px solid var(--border);align-items:center;gap:6px;}
+.term-prompt{font-family:var(--fnt-mono);font-size:9px;color:var(--g);}
+.term-in{background:transparent;border:none;outline:none;color:var(--t1);font-family:var(--fnt-mono);font-size:9px;flex:1;}
+#termCursor{display:inline-block;width:7px;height:11px;background:var(--c);animation:blink 1s step-end infinite;vertical-align:text-bottom;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* MINI WIDGETS */
+.mini-map-overlay{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px;z-index:10;}
+.mini-stat{background:rgba(0,10,20,0.85);border:1px solid var(--border);padding:4px 8px;font-family:var(--fnt-mono);font-size:9px;display:flex;gap:8px;align-items:center;}
+.ms-label{color:var(--t2);}
+.ms-val{color:var(--c);}
+
+/* ATTACK ALERT MODAL */
+.alert-modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(1,8,15,0.97);border:1px solid var(--r);padding:20px 28px;z-index:100;min-width:360px;display:none;box-shadow:var(--shadow-r),0 0 60px rgba(255,34,68,0.2);}
+.alert-modal.show{display:block;animation:modalIn 0.3s ease;}
+@keyframes modalIn{from{opacity:0;transform:translate(-50%,-55%)}to{opacity:1;transform:translate(-50%,-50%)}}
+.am-title{font-family:var(--fnt-hd);font-size:14px;font-weight:900;color:var(--r);letter-spacing:3px;margin-bottom:12px;text-shadow:var(--shadow-r);}
+.am-body{font-family:var(--fnt-mono);font-size:10px;color:var(--t1);line-height:1.8;margin-bottom:15px;}
+.am-body .key{color:var(--c);}
+.am-actions{display:flex;gap:8px;}
+.am-btn{flex:1;padding:8px;font-family:var(--fnt-hd);font-size:8px;font-weight:700;letter-spacing:2px;cursor:pointer;border:1px solid;background:transparent;transition:all 0.2s;}
+.am-btn-defend{color:var(--g);border-color:var(--g);}
+.am-btn-defend:hover{background:rgba(0,255,65,0.1);}
+.am-btn-dismiss{color:var(--t2);border-color:var(--t3);}
+.am-btn-dismiss:hover{border-color:var(--t2);}
+.am-btn-trace{color:var(--a);border-color:var(--a);}
+.am-btn-trace:hover{background:rgba(255,180,0,0.1);}
+
+/* BREACH OVERLAY */
+.breach-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,0,30,0.06);z-index:9997;display:none;pointer-events:none;animation:breachFlash 0.5s ease-in-out infinite;}
+.breach-overlay.show{display:block;}
+@keyframes breachFlash{0%,100%{opacity:0}50%{opacity:1}}
+
+/* TOOLTIPS */
+.tooltip{position:absolute;background:rgba(0,15,25,0.95);border:1px solid var(--c);padding:6px 10px;font-family:var(--fnt-mono);font-size:9px;color:var(--t1);pointer-events:none;z-index:50;white-space:nowrap;display:none;}
+
+/* GLITCH */
+@keyframes glitch{
+  0%{clip-path:none;transform:none}
+  2%{clip-path:polygon(0 15%,100% 15%,100% 40%,0 40%);transform:translate(-2px)}
+  4%{clip-path:polygon(0 70%,100% 70%,100% 85%,0 85%);transform:translate(2px)}
+  6%,100%{clip-path:none;transform:none}
+}
+.glitch-text{animation:glitch 8s ease-in-out infinite;}
+
+/* SCROLLBARS */
+.r-tab-pane::-webkit-scrollbar{width:3px;}
+.r-tab-pane::-webkit-scrollbar-thumb{background:var(--t3);}
+
+/* MISC */
+.sep{height:1px;background:var(--border);margin:4px 0;}
+.tag{font-family:var(--fnt-mono);font-size:8px;padding:1px 5px;border:1px solid var(--t3);color:var(--t2);}
+.loading-bar{height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);animation:loading 1.5s ease-in-out infinite;}
+@keyframes loading{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+/* RESPONSIVE */
+@media (max-width:1400px){
+  .app{grid-template-columns:220px 1fr 240px;}
+  .tab{padding:8px 10px;font-size:7px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<header class="hdr panel">
+  <div class="logo glitch-text">AEGIS<span>ADVANCED ELECTRONIC GLOBAL INTELLIGENCE SYSTEM</span></div>
+  <div class="hdr-div"></div>
+  <div class="sys-status">
+    <div class="status-pill"><div class="dot dot-g"></div>MAIN GRID</div>
+    <div class="status-pill"><div class="dot dot-g"></div>SATELLITE NET</div>
+    <div class="status-pill"><div class="dot dot-a" id="radarDot"></div>RADAR SYS</div>
+    <div class="status-pill"><div class="dot dot-r" id="threatDot"></div>THREAT LEVEL</div>
+    <div class="status-pill"><div class="dot dot-c"></div>QUANTUM ENCRYPT</div>
+  </div>
+  <div class="hdr-div"></div>
+  <div class="alert-marquee">
+    <div class="alert-marquee-inner" id="alertMarquee">
+      ⚠ INCOMING THREAT: APT-42 DETECTED — ORIGIN: EASTERN BLOC ⚠ &nbsp;&nbsp;|&nbsp;&nbsp; ⚡ ANOMALY DETECTED: DNS TUNNEL EXFILTRATION ATTEMPT ON NODE 192.168.44.11 &nbsp;&nbsp;|&nbsp;&nbsp; 🔴 CRITICAL: ZERO-DAY CVE-2025-8821 EXPLOIT CHAIN ACTIVE IN SECTOR 7 &nbsp;&nbsp;|&nbsp;&nbsp; ℹ PERIMETER FIREWALL: 2,847 PACKETS BLOCKED — LAST 60 SECONDS &nbsp;&nbsp;|&nbsp;&nbsp; ⚠ SATELLITE LINK: SIGNAL DEGRADATION DETECTED — BACKUP ROUTE ENGAGED
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="threat-level tl-critical" id="threatLevelBadge">THREAT: CRITICAL</div>
+    <div class="clock">
+      <span class="clock-label">ZULU TIME</span>
+      <span id="clockDisplay">00:00:00Z</span>
+    </div>
+  </div>
+</header>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+  <!-- Active Threats -->
+  <div class="panel" style="flex:0 0 auto">
+    <div class="panel-hdr">
+      <div class="panel-title">ACTIVE THREATS</div>
+      <div class="panel-badge badge-r" id="threatCount">12 ACTIVE</div>
+      <div class="loading-bar" style="flex:1;margin-left:8px;"></div>
+    </div>
+    <div class="corner-tl"></div><div class="corner-tr"></div><div class="corner-bl"></div><div class="corner-br"></div>
+    <div class="threats-list" id="threatsList" style="max-height:230px;"></div>
+  </div>
+
+  <!-- System Stats -->
+  <div class="panel" style="flex:0 0 auto">
+    <div class="panel-hdr">
+      <div class="panel-title">SYSTEM STATUS</div>
+      <div class="panel-badge badge-g">ALL SYS NOMINAL</div>
+    </div>
+    <div class="sys-stats">
+      <div class="stat-row"><span class="stat-label">CPU LOAD</span><div class="stat-bar"><div class="stat-fill sf-c" id="cpuBar" style="width:67%"></div></div><span class="stat-val" id="cpuVal">67%</span></div>
+      <div class="stat-row"><span class="stat-label">MEMORY</span><div class="stat-bar"><div class="stat-fill sf-g" id="memBar" style="width:45%"></div></div><span class="stat-val" id="memVal">45%</span></div>
+      <div class="stat-row"><span class="stat-label">NET I/O</span><div class="stat-bar"><div class="stat-fill sf-a" id="netBar" style="width:82%"></div></div><span class="stat-val" id="netVal">82%</span></div>
+      <div class="stat-row"><span class="stat-label">THREAT DB</span><div class="stat-bar"><div class="stat-fill sf-r" id="dbBar" style="width:91%"></div></div><span class="stat-val" id="dbVal">91%</span></div>
+      <div class="stat-row"><span class="stat-label">ENCRYPTION</span><div class="stat-bar"><div class="stat-fill sf-c" id="encBar" style="width:100%"></div></div><span class="stat-val" id="encVal">AES-256</span></div>
+      <div class="sep"></div>
+      <div class="stat-row"><span class="stat-label">NODES ONLINE</span><div style="flex:1"></div><span class="stat-val" style="width:auto;color:var(--g)" id="nodesVal">2,847</span></div>
+      <div class="stat-row"><span class="stat-label">PACKETS/SEC</span><div style="flex:1"></div><span class="stat-val" style="width:auto;color:var(--a)" id="ppsVal">1.2M</span></div>
+    </div>
+  </div>
+
+  <!-- Incident Log -->
+  <div class="panel" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+    <div class="panel-hdr">
+      <div class="panel-title">INCIDENT LOG</div>
+      <div class="panel-badge badge-a">LIVE</div>
+    </div>
+    <div class="corner-tl"></div><div class="corner-tr"></div><div class="corner-bl"></div><div class="corner-br"></div>
+    <div class="incidents-list" id="incidentsList"></div>
+  </div>
+</div>
+
+<!-- CENTER MAIN PANEL -->
+<div class="center-panel panel">
+  <div class="corner-tl"></div><div class="corner-tr"></div><div class="corner-bl"></div><div class="corner-br"></div>
+  <div class="tab-bar">
+    <div class="tab active" data-tab="worldmap">🌍 GLOBAL MAP</div>
+    <div class="tab" data-tab="radar">📡 RADAR</div>
+    <div class="tab" data-tab="cyberops">⚡ CYBER OPS</div>
+    <div class="tab" data-tab="analysis">📊 THREAT ANALYSIS</div>
+  </div>
+  <div class="tab-content">
+    <!-- World Map -->
+    <div class="tab-pane active" id="pane-worldmap">
+      <canvas id="worldMapCanvas"></canvas>
+      <div class="mini-map-overlay">
+        <div class="mini-stat"><span class="ms-label">ATTACKS/MIN</span><span class="ms-val" id="atkPerMin">47</span></div>
+        <div class="mini-stat"><span class="ms-label">THREATS NEUTRALIZED</span><span class="ms-val" id="threatsNeutralized" style="color:var(--g)">1,284</span></div>
+        <div class="mini-stat"><span class="ms-label">ACTIVE VECTORS</span><span class="ms-val" style="color:var(--r)" id="activeVectors">8</span></div>
+        <div class="mini-stat"><span class="ms-label">ALLY NODES</span><span class="ms-val" style="color:var(--c)" id="allyNodes">143</span></div>
+      </div>
+    </div>
+    <!-- Radar -->
+    <div class="tab-pane" id="pane-radar">
+      <canvas id="radarCanvas"></canvas>
+    </div>
+    <!-- Cyber Ops -->
+    <div class="tab-pane" id="pane-cyberops">
+      <div class="cyber-ops">
+        <div class="co-panel">
+          <div class="co-title">⚔ ATTACK SIMULATION CONSOLE</div>
+          <div class="attack-grid" id="attackGrid">
+            <button class="atk-btn" data-attack="ddos">💀 DDoS FLOOD</button>
+            <button class="atk-btn" data-attack="apt">🕵 APT INTRUSION</button>
+            <button class="atk-btn" data-attack="zeroday">🔓 ZERO-DAY EXPLOIT</button>
+            <button class="atk-btn" data-attack="ransomware">🔑 RANSOMWARE DROP</button>
+            <button class="atk-btn" data-attack="sqli">💉 SQL INJECTION</button>
+            <button class="atk-btn" data-attack="mitm">👁 MAN-IN-MIDDLE</button>
+            <button class="atk-btn" data-attack="supplychain">📦 SUPPLY CHAIN</button>
+            <button class="atk-btn" data-attack="nationstate">🌐 NATION-STATE APT</button>
+          </div>
+          <div class="sep"></div>
+          <div id="atkStatus" style="font-family:var(--fnt-mono);font-size:9px;color:var(--t2);padding:4px 0;">— SELECT ATTACK SIMULATION —</div>
+          <canvas id="attackWaveCanvas" width="100" height="40" style="width:100%;margin-top:4px;"></canvas>
+        </div>
+        <div class="co-panel">
+          <div class="co-title">🛡 DEFENSE SYSTEMS</div>
+          <div class="def-grid" id="defenseGrid">
+            <div class="def-item"><span class="def-name">FIREWALL NGX-9</span><span class="def-status ds-active">ACTIVE</span><div class="def-toggle" onclick="toggleDef(this)"></div></div>
+            <div class="def-item"><span class="def-name">IDS/IPS SENTINEL</span><span class="def-status ds-active">ACTIVE</span><div class="def-toggle" onclick="toggleDef(this)"></div></div>
+            <div class="def-item"><span class="def-name">HONEYPOT NET</span><span class="def-status ds-active">ACTIVE</span><div class="def-toggle" onclick="toggleDef(this)"></div></div>
+            <div class="def-item"><span class="def-name">ZERO-TRUST ARCH</span><span class="def-status ds-active">ACTIVE</span><div class="def-toggle" onclick="toggleDef(this)"></div></div>
+            <div class="def-item"><span class="def-name">AI THREAT PRED</span><span class="def-status ds-alert">LEARNING</span><div class="def-toggle" onclick="toggleDef(this)"></div></div>
+            <div class="def-item"><span class="def-name">QUANTUM ENCRYPT</span><span class="def-status ds-active">ACTIVE</span><div class="def-toggle" onclick="toggleDef(this)"></div></div>
+            <div class="def-item"><span class="def-name">SOC RESPONSE TEAM</span><span class="def-status ds-active">ON DUTY</span><div class="def-toggle" onclick="toggleDef(this)"></div></div>
+            <div class="def-item"><span class="def-name">DARKWEB MONITOR</span><span class="def-status ds-alert">SCANNING</span><div class="def-toggle" onclick="toggleDef(this)"></div></div>
+          </div>
+        </div>
+        <div class="co-panel">
+          <div class="co-title">📡 NETWORK TOPOLOGY</div>
+          <canvas id="topoCanvas" style="width:100%;height:calc(100% - 28px);display:block;"></canvas>
+        </div>
+        <div class="co-panel">
+          <div class="co-title">📈 THREAT VELOCITY</div>
+          <canvas id="velocityCanvas" style="width:100%;height:calc(100% - 28px);display:block;"></canvas>
+        </div>
+      </div>
+    </div>
+    <!-- Threat Analysis -->
+    <div class="tab-pane" id="pane-analysis">
+      <div class="threat-analysis">
+        <div class="ta-charts">
+          <div class="ta-chart">
+            <div class="ta-chart-title">ATTACK VECTORS (24H)</div>
+            <div class="bar-chart" id="attackVectorChart"></div>
+          </div>
+          <div class="ta-chart">
+            <div class="ta-chart-title">ORIGIN NATIONS</div>
+            <div class="bar-chart" id="originChart"></div>
+          </div>
+          <div class="ta-chart">
+            <div class="ta-chart-title">TARGET SECTORS</div>
+            <div class="donut-wrapper">
+              <canvas id="donutCanvas" width="120" height="120"></canvas>
+              <div class="donut-legend" id="donutLegend"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ta-charts" style="margin-top:4px;">
+          <div class="ta-chart" style="grid-column:1/-1">
+            <div class="ta-chart-title">THREAT TIMELINE — LAST 60 MINUTES</div>
+            <canvas id="timelineCanvas" style="width:100%;height:70px;display:block;"></canvas>
+          </div>
+        </div>
+        <div class="ta-charts" style="margin-top:4px;">
+          <div class="ta-chart">
+            <div class="ta-chart-title">TOP CVEs EXPLOITED</div>
+            <div id="cveList" style="display:flex;flex-direction:column;gap:3px;"></div>
+          </div>
+          <div class="ta-chart">
+            <div class="ta-chart-title">RESPONSE METRICS</div>
+            <div id="responseMetrics" style="display:flex;flex-direction:column;gap:5px;margin-top:4px;"></div>
+          </div>
+          <div class="ta-chart">
+            <div class="ta-chart-title">THREAT ACTORS</div>
+            <div id="threatActors" style="display:flex;flex-direction:column;gap:3px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel panel">
+  <div class="corner-tl"></div><div class="corner-tr"></div><div class="corner-bl"></div><div class="corner-br"></div>
+  <div class="r-tab-bar">
+    <div class="r-tab active" data-rtab="drone">🚁 DRONES</div>
+    <div class="r-tab" data-rtab="naval">⚓ NAVAL</div>
+    <div class="r-tab" data-rtab="airforce">✈ AIR OPS</div>
+  </div>
+  <div class="r-tab-content">
+    <div class="r-tab-pane active" id="rpane-drone">
+      <div class="panel-hdr" style="background:transparent;border-bottom:1px solid var(--border);border-top:none;padding:5px 8px;margin-bottom:4px;">
+        <div class="panel-title" style="font-size:8px;">DRONE FLEET STATUS</div>
+        <div class="panel-badge badge-c" id="droneActive">8 ACTIVE</div>
+      </div>
+      <div id="droneList"></div>
+    </div>
+    <div class="r-tab-pane" id="rpane-naval">
+      <div class="panel-hdr" style="background:transparent;border-bottom:1px solid var(--border);border-top:none;padding:5px 8px;margin-bottom:4px;">
+        <div class="panel-title" style="font-size:8px;">NAVAL FORCE TRACKING</div>
+        <div class="panel-badge badge-c">7 VESSELS</div>
+      </div>
+      <div id="navalList"></div>
+    </div>
+    <div class="r-tab-pane" id="rpane-airforce">
+      <div class="panel-hdr" style="background:transparent;border-bottom:1px solid var(--border);border-top:none;padding:5px 8px;margin-bottom:4px;">
+        <div class="panel-title" style="font-size:8px;">AIR OPERATIONS</div>
+        <div class="panel-badge badge-a">12 AIRBORNE</div>
+      </div>
+      <div id="airforceList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM PANEL -->
+<div class="bottom-panel">
+  <!-- Firewall Console -->
+  <div class="firewall-panel">
+    <div class="panel-hdr">
+      <div class="panel-title">🛡 FIREWALL CONSOLE — NGX-9 LIVE TRAFFIC</div>
+      <div class="panel-badge badge-g" id="fwStatusBadge">ACTIVE</div>
+      <div class="panel-badge badge-c" style="margin-left:4px;font-size:8px;" id="fwRulesCount">847 RULES LOADED</div>
+    </div>
+    <div id="fwHeader" style="display:flex;gap:8px;padding:2px 6px;background:rgba(0,10,20,0.8);border-bottom:1px solid var(--border);">
+      <span style="font-family:var(--fnt-mono);font-size:8px;color:var(--t3);width:40px;">ACTION</span>
+      <span style="font-family:var(--fnt-mono);font-size:8px;color:var(--t3);width:100px;">SOURCE IP</span>
+      <span style="font-family:var(--fnt-mono);font-size:8px;color:var(--t3);width:100px;">DESTINATION</span>
+      <span style="font-family:var(--fnt-mono);font-size:8px;color:var(--t3);width:50px;">PORT</span>
+      <span style="font-family:var(--fnt-mono);font-size:8px;color:var(--t3);width:40px;">PROTO</span>
+      <span style="font-family:var(--fnt-mono);font-size:8px;color:var(--t3);">DETAIL</span>
+    </div>
+    <div class="fw-traffic" id="fwTraffic"></div>
+    <div class="fw-stats-bar">
+      <span class="fws fws-allow">✓ ALLOW: <span id="fwAllow">0</span></span>
+      <span class="fws fws-deny">✗ DENY: <span id="fwDeny">0</span></span>
+      <span class="fws fws-warn">⚠ WARN: <span id="fwWarn">0</span></span>
+      <span style="margin-left:auto;font-family:var(--fnt-mono);font-size:9px;color:var(--t2)">THROUGHPUT: <span id="fwThroughput" style="color:var(--c)">0 MB/s</span></span>
+    </div>
+  </div>
+
+  <!-- Terminal -->
+  <div class="terminal-panel">
+    <div class="panel-hdr">
+      <div class="panel-title">⌨ AEGIS COMMAND TERMINAL</div>
+      <div class="panel-badge badge-g">ROOT@AEGIS-CORE</div>
+    </div>
+    <div class="terminal-output" id="terminalOutput"></div>
+    <div class="terminal-input">
+      <span class="term-prompt">aegis@ops:~$</span>
+      <input class="term-in" id="termInput" placeholder="type command or 'help'..." autocomplete="off" spellcheck="false">
+      <span id="termCursor"></span>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .app -->
+
+<!-- ALERT MODAL -->
+<div class="alert-modal" id="alertModal">
+  <div class="am-title">⚠ CRITICAL THREAT DETECTED</div>
+  <div class="am-body" id="alertModalBody"></div>
+  <div class="am-actions">
+    <button class="am-btn am-btn-defend" onclick="respondToThreat('defend')">🛡 DEPLOY DEFENSE</button>
+    <button class="am-btn am-btn-trace" onclick="respondToThreat('trace')">🔍 TRACE & ISOLATE</button>
+    <button class="am-btn am-btn-dismiss" onclick="respondToThreat('dismiss')">✕ ACKNOWLEDGE</button>
+  </div>
+</div>
+
+<!-- BREACH OVERLAY -->
+<div class="breach-overlay" id="breachOverlay"></div>
+
+<script>
+// ============================================================
+// CONFIG & DATA
+// ============================================================
+const CFG = {
+  mapW: 0, mapH: 0,
+  radarW: 0, radarH: 0,
+  fwMaxRows: 18,
+  termMaxLines: 50,
+};
+
+const LOCATIONS = [
+  {name:"NORAD HQ",lat:38.85,lon:-104.87,type:"military",code:"NRD"},
+  {name:"PENTAGON",lat:38.87,lon:-77.05,type:"military",code:"PNT"},
+  {name:"NSA / CYBERCOM",lat:39.10,lon:-76.77,type:"intel",code:"NSA"},
+  {name:"GCHQ CHELTENHAM",lat:51.90,lon:-2.08,type:"intel",code:"GCH"},
+  {name:"RAMSTEIN AB",lat:49.44,lon:7.60,type:"military",code:"RAM"},
+  {name:"PINE GAP AUS",lat:-23.80,lon:133.74,type:"intel",code:"PNG"},
+  {name:"MISAWA AB",lat:40.70,lon:141.37,type:"military",code:"MSW"},
+  {name:"NUCLEAR VAULT α",lat:40.50,lon:-105.10,type:"nuclear",code:"NUC"},
+  {name:"SUBMARINE BASE",lat:47.82,lon:-122.63,type:"naval",code:"SUB"},
+  {name:"SPACE FORCE HQ",lat:38.81,lon:-104.85,type:"military",code:"SFC"},
+  {name:"MOSCOW GRU",lat:55.75,lon:37.62,type:"threat",code:"GRU"},
+  {name:"BEIJING MSS",lat:39.91,lon:116.39,type:"threat",code:"MSS"},
+  {name:"PYONGYANG BGR",lat:39.02,lon:125.75,type:"threat",code:"BGR"},
+  {name:"TEHRAN IRGC",lat:35.68,lon:51.39,type:"threat",code:"IRC"},
+  {name:"UNKNOWN CELL",lat:43.20,lon:76.80,type:"threat",code:"UNK"},
+  {name:"LONDON GCHQ2",lat:51.51,lon:-0.12,type:"allied",code:"LON"},
+  {name:"PARIS DGSE",lat:48.86,lon:2.35,type:"allied",code:"DGS"},
+  {name:"BERLIN BND",lat:52.52,lon:13.40,type:"allied",code:"BND"},
+  {name:"TEL AVIV AMAN",lat:32.08,lon:34.78,type:"allied",code:"AMN"},
+  {name:"SEOUL RCIED",lat:37.57,lon:126.98,type:"allied",code:"SEO"},
+  {name:"DIEGO GARCIA",lat:-7.31,lon:72.42,type:"military",code:"DGR"},
+  {name:"CAMP LEMONNIER",lat:11.55,lon:43.15,type:"military",code:"CLM"},
+  {name:"GUAM ANDERSEN",lat:13.58,lon:144.93,type:"military",code:"GAF"},
+];
+
+const ATTACK_TYPES = [
+  {id:"ddos",name:"DDoS FLOOD",color:"#ff2244",severity:3},
+  {id:"apt",name:"APT INTRUSION",color:"#cc00ff",severity:4},
+  {id:"zeroday",name:"ZERO-DAY",color:"#ff6600",severity:5},
+  {id:"ransomware",name:"RANSOMWARE",color:"#ff2244",severity:4},
+  {id:"sqli",name:"SQL INJECTION",color:"#ffb400",severity:2},
+  {id:"mitm",name:"MAN-IN-MIDDLE",color:"#00ccff",severity:3},
+  {id:"supplychain",name:"SUPPLY CHAIN",color:"#ff00aa",severity:5},
+  {id:"nationstate",name:"NATION-STATE",color:"#ff4400",severity:5},
+];
+
+const DRONE_DATA = [
+  {id:"RQ-001",name:"PREDATOR-X",status:"mission",bat:78,alt:"18,000ft",speed:"125kts",mission:"ISR SURVEILLANCE — SECTOR 7",lat:38.5,lon:58.2},
+  {id:"RQ-002",name:"REAPER-IV",status:"active",bat:95,alt:"25,000ft",speed:"145kts",mission:"STANDBY — COMBAT READY",lat:35.2,lon:62.8},
+  {id:"MQ-003",name:"GLOBAL HAWK",status:"mission",bat:62,alt:"60,000ft",speed:"340kts",mission:"SIGINT COLLECTION — DEEP SCAN",lat:45.1,lon:38.4},
+  {id:"UH-004",name:"X-47B UCAV",status:"alert",bat:41,alt:"0ft",speed:"0kts",mission:"⚠ EMERGENCY RETURN — LOW FUEL",lat:37.8,lon:126.9},
+  {id:"RQ-005",name:"SENTINEL-II",status:"active",bat:88,alt:"32,000ft",speed:"460kts",mission:"PERIMETER PATROL — NORTH",lat:54.0,lon:-1.5},
+  {id:"UH-006",name:"AVENGER VII",status:"mission",bat:71,alt:"15,000ft",speed:"235kts",mission:"STRIKE READY — ARMED",lat:36.5,lon:44.2},
+  {id:"RQ-007",name:"PHANTOM-9",status:"standby",bat:100,alt:"0ft",speed:"0kts",mission:"HANGAR — MAINTENANCE CHECK",lat:38.87,lon:-77.05},
+  {id:"MQ-008",name:"DARKSTAR",status:"mission",bat:55,alt:"90,000ft",speed:"1000kts",mission:"CLASSIFIED — HYPERSONIC RECON",lat:40.0,lon:70.0},
+];
+
+const NAVAL_DATA = [
+  {id:"CVN-78",name:"USS GERALD FORD",class:"Carrier",status:"DEPLOYED",lat:36.0,lon:28.5,heading:"NE",speed:"22kt",bearing:"045°"},
+  {id:"DDG-51",name:"USS ARLEIGH BURKE",class:"Destroyer",status:"ESCORT",lat:36.1,lon:28.3,heading:"NE",speed:"28kt",bearing:"048°"},
+  {id:"SSN-774",name:"USS VIRGINIA",class:"Sub-Nuclear",status:"SUBMERGED",lat:28.0,lon:55.0,heading:"E",speed:"25kt",bearing:"090°"},
+  {id:"CG-67",name:"USS SHILOH",class:"Cruiser",status:"PATROL",lat:23.0,lon:60.5,heading:"SW",speed:"18kt",bearing:"220°"},
+  {id:"LHD-1",name:"USS WASP",class:"Amphibious",status:"STANDBY",lat:7.0,lon:72.5,heading:"N",speed:"12kt",bearing:"355°"},
+  {id:"FFG-62",name:"USS CONSTELLATION",class:"Frigate",status:"ESCORT",lat:12.0,lon:44.0,heading:"S",speed:"25kt",bearing:"182°"},
+  {id:"SSN-23",name:"USS JIMMY CARTER",class:"Sub-Special",status:"DEEP COVER",lat:35.0,lon:135.0,heading:"W",speed:"30kt",bearing:"270°"},
+];
+
+const AIRFORCE_DATA = [
+  {id:"1-B2",name:"SPIRIT-01",type:"B-2 STEALTH",status:"AIRBORNE",alt:"50,000ft",fuel:"92%",mission:"NUCLEAR DETERRENCE"},
+  {id:"2-F22",name:"RAPTOR-07",type:"F-22 RAPTOR",status:"COMBAT AIR PATROL",alt:"35,000ft",fuel:"68%",mission:"INTERCEPT READY"},
+  {id:"3-SR71",name:"BLACKBIRD-X",type:"SR-71 RECON",status:"DEEP RECON",alt:"85,000ft",fuel:"45%",mission:"ISR — CLASSIFIED"},
+  {id:"4-E8",name:"JSTARS-02",type:"E-8C JSTARS",status:"C2 ORBIT",alt:"30,000ft",fuel:"78%",mission:"BATTLESPACE MGMT"},
+  {id:"5-RC",name:"RIVET-JOINT",type:"RC-135 SIGINT",status:"COLLECTION",alt:"28,000ft",fuel:"61%",mission:"SIGINT HARVEST"},
+  {id:"6-AC",name:"SPOOKY-III",type:"AC-130J",status:"ARMED ORBIT",alt:"15,000ft",fuel:"54%",mission:"CAS STANDBY"},
+  {id:"7-F35",name:"LIGHTNING-21",type:"F-35A JSF",status:"INTERCEPT",alt:"22,000ft",fuel:"72%",mission:"THREAT RESPONSE"},
+  {id:"8-KC",name:"STRATOTANKER",type:"KC-46 TANKER",status:"REFUELING OPS",alt:"28,000ft",fuel:"88%",mission:"AERIAL REFUEL"},
+];
+
+// ============================================================
+// STATE
+// ============================================================
+const STATE = {
+  attackArcs: [],
+  radarBlips: [],
+  fwAllow: 0, fwDeny: 0, fwWarn: 0,
+  threatLevel: "CRITICAL",
+  attacks: [],
+  timelineData: new Array(60).fill(0),
+  velocityData: new Array(80).fill(0),
+  topoNodes: [],
+  topoLinks: [],
+  attackWave: [],
+  currentAttack: null,
+  defenseBreaches: 0,
+};
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function latlon2xy(lat, lon, w, h) {
+  return {
+    x: (lon + 180) / 360 * w,
+    y: (90 - lat) / 180 * h
+  };
+}
+
+function randBetween(a, b) { return a + Math.random() * (b - a); }
+function randInt(a, b) { return Math.floor(randBetween(a, b)); }
+function randItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function fmtTime() {
+  const d = new Date();
+  return d.toISOString().split('T')[1].split('.')[0] + 'Z';
+}
+
+function randomIP(hostile=false) {
+  if (hostile) {
+    const blocks = [[185,194],[91,94],[45,67],[223,245]];
+    const b = randItem(blocks);
+    return `${randInt(b[0],b[1])}.${randInt(0,255)}.${randInt(0,255)}.${randInt(0,255)}`;
+  }
+  return `10.${randInt(0,255)}.${randInt(0,255)}.${randInt(0,255)}`;
+}
+
+// ============================================================
+// CLOCK
+// ============================================================
+function updateClock() {
+  document.getElementById('clockDisplay').textContent = fmtTime();
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ============================================================
+// WORLD MAP CANVAS
+// ============================================================
+const mapCanvas = document.getElementById('worldMapCanvas');
+const mapCtx = mapCanvas.getContext('2d');
+
+// Simplified continent outlines [lat, lon]
+const CONTINENTS = {
+  northAmerica: [[70,-140],[72,-120],[70,-90],[60,-65],[50,-55],[45,-60],[35,-75],[25,-80],[15,-85],[8,-77],[8,-75],[10,-85],[15,-92],[20,-105],[30,-110],[32,-117],[35,-120],[45,-124],[50,-126],[60,-140],[65,-168],[68,-164],[70,-155],[70,-140]],
+  southAmerica: [[10,-75],[8,-63],[5,-52],[0,-50],[-5,-35],[-15,-38],[-23,-43],[-30,-50],[-38,-58],[-45,-65],[-55,-65],[-55,-70],[-45,-75],[-35,-72],[-20,-70],[-15,-75],[-5,-80],[0,-80],[5,-77],[8,-77],[10,-75]],
+  europe: [[70,30],[70,20],[65,15],[60,5],[55,8],[50,2],[44,-8],[36,-8],[36,-5],[38,10],[37,15],[38,28],[40,28],[42,28],[45,30],[47,25],[50,22],[55,20],[58,25],[60,30],[65,28],[70,30]],
+  africa: [[37,10],[37,20],[30,35],[22,38],[15,42],[12,44],[10,42],[2,42],[-2,42],[-10,38],[-20,35],[-27,33],[-35,18],[-35,27],[-27,32],[-20,44],[-12,45],[-5,39],[0,38],[5,35],[10,28],[15,25],[20,30],[27,32],[32,33],[35,28],[37,20],[37,10]],
+  asia: [[70,30],[70,60],[70,80],[70,100],[70,130],[65,140],[60,150],[55,160],[50,160],[45,140],[40,130],[35,130],[30,120],[25,110],[20,110],[10,100],[2,103],[0,105],[5,102],[10,98],[22,92],[25,88],[22,72],[20,70],[23,65],[22,60],[20,55],[15,52],[12,45],[22,38],[30,35],[38,28],[40,40],[45,50],[55,55],[60,60],[70,60],[70,30]],
+  australia: [[-17,122],[-15,130],[-12,136],[-12,142],[-17,146],[-22,150],[-27,153],[-32,152],[-38,147],[-38,140],[-35,136],[-33,130],[-25,120],[-22,114],[-18,122],[-17,122]],
+  greenland: [[83,-45],[83,-20],[76,-18],[72,-20],[66,-35],[70,-50],[76,-68],[80,-68],[83,-45]],
+};
+
+function resizeMapCanvas() {
+  const parent = mapCanvas.parentElement;
+  mapCanvas.width = parent.clientWidth;
+  mapCanvas.height = parent.clientHeight;
+  CFG.mapW = mapCanvas.width;
+  CFG.mapH = mapCanvas.height;
+}
+
+function drawContinent(ctx, points, w, h) {
+  if (!points.length) return;
+  ctx.beginPath();
+  const first = latlon2xy(points[0][0], points[0][1], w, h);
+  ctx.moveTo(first.x, first.y);
+  for (let i = 1; i < points.length; i++) {
+    const p = latlon2xy(points[i][0], points[i][1], w, h);
+    ctx.lineTo(p.x, p.y);
+  }
+  ctx.closePath();
+}
+
+function drawWorldMap() {
+  const ctx = mapCtx;
+  const W = CFG.mapW, H = CFG.mapH;
+  if (!W || !H) return;
+  ctx.clearRect(0, 0, W, H);
+
+  // Background gradient
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#000d14');
+  bg.addColorStop(1, '#000508');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(0,180,220,0.08)';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x <= W; x += W/24) {
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+  }
+  for (let y = 0; y <= H; y += H/12) {
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+  }
+  // Equator
+  ctx.strokeStyle = 'rgba(0,245,255,0.15)';
+  ctx.lineWidth = 1;
+  const eq = latlon2xy(0, 0, W, H);
+  ctx.beginPath(); ctx.moveTo(0, eq.y); ctx.lineTo(W, eq.y); ctx.stroke();
+
+  // Continents
+  const contStyle = ctx.createLinearGradient(0, 0, 0, H);
+  contStyle.addColorStop(0, 'rgba(0,60,90,0.7)');
+  contStyle.addColorStop(1, 'rgba(0,40,60,0.6)');
+  ctx.fillStyle = contStyle;
+  ctx.strokeStyle = 'rgba(0,210,255,0.4)';
+  ctx.lineWidth = 1;
+  for (const [, pts] of Object.entries(CONTINENTS)) {
+    drawContinent(ctx, pts, W, H);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Attack arcs
+  const now = Date.now();
+  for (let i = STATE.attackArcs.length - 1; i >= 0; i--) {
+    const arc = STATE.attackArcs[i];
+    const elapsed = (now - arc.startTime) / arc.duration;
+    if (elapsed > 1) { STATE.attackArcs.splice(i, 1); continue; }
+    arc.progress = elapsed;
+    drawAttackArc(ctx, arc, W, H);
+  }
+
+  // Location markers
+  for (const loc of LOCATIONS) {
+    const p = latlon2xy(loc.lat, loc.lon, W, H);
+    const isTheat = loc.type === 'threat';
+    const color = isTheat ? '#ff2244' : loc.type === 'nuclear' ? '#cc00ff' : loc.type === 'military' ? '#00f5ff' : loc.type === 'intel' ? '#ffb400' : loc.type === 'naval' ? '#0099ff' : '#00ff41';
+    
+    // Outer ring
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+    ctx.strokeStyle = color + '44';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    
+    // Pulse ring
+    const pulse = (Math.sin(now / 800 + loc.lat) + 1) / 2;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 5 + pulse * 8, 0, Math.PI * 2);
+    ctx.strokeStyle = color + Math.floor(20 + pulse * 40).toString(16).padStart(2,'0');
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    // Core dot
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = color;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Label
+    ctx.fillStyle = color;
+    ctx.font = `${W > 800 ? 8 : 7}px 'Share Tech Mono'`;
+    ctx.fillText(loc.code, p.x + 5, p.y - 3);
+  }
+
+  // Drone positions
+  for (const d of DRONE_DATA) {
+    if (d.status === 'standby') continue;
+    const p = latlon2xy(d.lat, d.lon, W, H);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - 4);
+    ctx.lineTo(p.x - 5, p.y + 3);
+    ctx.lineTo(p.x + 5, p.y + 3);
+    ctx.closePath();
+    ctx.fillStyle = d.status === 'alert' ? '#ff2244' : '#00f5ff';
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = ctx.fillStyle;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // Scan line
+  const scanY = ((now / 20) % (H + 40)) - 20;
+  const scanGrad = ctx.createLinearGradient(0, scanY - 20, 0, scanY + 20);
+  scanGrad.addColorStop(0, 'transparent');
+  scanGrad.addColorStop(0.5, 'rgba(0,245,255,0.06)');
+  scanGrad.addColorStop(1, 'transparent');
+  ctx.fillStyle = scanGrad;
+  ctx.fillRect(0, scanY - 20, W, 40);
+
+  requestAnimationFrame(drawWorldMap);
+}
+
+function getBezierPoint(x1, y1, cx, cy, x2, y2, t) {
+  return {
+    x: (1-t)*(1-t)*x1 + 2*(1-t)*t*cx + t*t*x2,
+    y: (1-t)*(1-t)*y1 + 2*(1-t)*t*cy + t*t*y2
+  };
+}
+
+function drawAttackArc(ctx, arc, W, H) {
+  const s = latlon2xy(arc.srcLat, arc.srcLon, W, H);
+  const e = latlon2xy(arc.dstLat, arc.dstLon, W, H);
+  const cx = (s.x + e.x) / 2;
+  const cy = (s.y + e.y) / 2 - Math.abs(e.x - s.x) * 0.35;
+  const t = arc.progress;
+
+  // Trail
+  ctx.beginPath();
+  ctx.moveTo(s.x, s.y);
+  ctx.quadraticCurveTo(cx, cy, e.x, e.y);
+  ctx.strokeStyle = arc.color + '1a';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Animated segment
+  const steps = 40;
+  const trailLen = 0.12;
+  const startT = Math.max(0, t - trailLen);
+  ctx.beginPath();
+  for (let i = 0; i <= steps; i++) {
+    const tt = startT + (t - startT) * (i / steps);
+    const p = getBezierPoint(s.x, s.y, cx, cy, e.x, e.y, Math.min(tt, t));
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  }
+  const grad = ctx.createLinearGradient(s.x, s.y, e.x, e.y);
+  grad.addColorStop(0, arc.color + '00');
+  grad.addColorStop(0.7, arc.color + 'aa');
+  grad.addColorStop(1, arc.color);
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 2;
+  ctx.shadowBlur = 8;
+  ctx.shadowColor = arc.color;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Head particle
+  const head = getBezierPoint(s.x, s.y, cx, cy, e.x, e.y, t);
+  ctx.beginPath();
+  ctx.arc(head.x, head.y, 3, 0, Math.PI * 2);
+  ctx.fillStyle = arc.color;
+  ctx.shadowBlur = 12;
+  ctx.shadowColor = arc.color;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Impact effect
+  if (t > 0.95) {
+    const imp = (t - 0.95) / 0.05;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, imp * 15, 0, Math.PI * 2);
+    ctx.strokeStyle = arc.color + Math.floor((1-imp)*180).toString(16).padStart(2,'0');
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
+function spawnAttackArc() {
+  const threats = LOCATIONS.filter(l => l.type === 'threat');
+  const targets = LOCATIONS.filter(l => l.type !== 'threat');
+  const src = randItem(threats);
+  const dst = randItem(targets);
+  const atype = randItem(ATTACK_TYPES);
+  STATE.attackArcs.push({
+    srcLat: src.lat, srcLon: src.lon,
+    dstLat: dst.lat, dstLon: dst.lon,
+    color: atype.color,
+    startTime: Date.now(),
+    duration: 3000 + Math.random() * 4000,
+    progress: 0,
+    type: atype.id,
+    src: src.name,
+    dst: dst.name
+  });
+  document.getElementById('activeVectors').textContent = STATE.attackArcs.length;
+}
+
+// ============================================================
+// RADAR CANVAS
+// ============================================================
+const radarCanvas = document.getElementById('radarCanvas');
+const radarCtx = radarCanvas.getContext('2d');
+let radarAngle = 0;
+
+function resizeRadarCanvas() {
+  const parent = radarCanvas.parentElement;
+  radarCanvas.width = parent.clientWidth;
+  radarCanvas.height = parent.clientHeight;
+}
+
+function spawnRadarBlip() {
+  const cx = radarCanvas.width / 2;
+  const cy = radarCanvas.height / 2;
+  const r = Math.min(cx, cy) * 0.85;
+  const angle = Math.random() * Math.PI * 2;
+  const dist = Math.random() * r;
+  STATE.radarBlips.push({
+    x: cx + Math.cos(angle) * dist,
+    y: cy + Math.sin(angle) * dist,
+    alpha: 1,
+    type: Math.random() > 0.7 ? 'hostile' : 'friendly',
+    size: 2 + Math.random() * 2,
+    spawnAngle: radarAngle,
+  });
+}
+
+function drawRadar() {
+  const ctx = radarCtx;
+  const W = radarCanvas.width, H = radarCanvas.height;
+  if (!W || !H) { requestAnimationFrame(drawRadar); return; }
+  const cx = W/2, cy = H/2;
+  const r = Math.min(cx,cy) * 0.9;
+
+  // Fade previous frame
+  ctx.fillStyle = 'rgba(0,8,12,0.15)';
+  ctx.fillRect(0, 0, W, H);
+
+  // Background circles
+  ctx.strokeStyle = 'rgba(0,200,180,0.2)';
+  ctx.lineWidth = 1;
+  for (let i = 1; i <= 4; i++) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * i/4, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Crosshairs
+  ctx.strokeStyle = 'rgba(0,200,180,0.15)';
+  ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - r * 0.7, cy - r * 0.7); ctx.lineTo(cx + r * 0.7, cy + r * 0.7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx + r * 0.7, cy - r * 0.7); ctx.lineTo(cx - r * 0.7, cy + r * 0.7); ctx.stroke();
+
+  // Sweep
+  radarAngle = (radarAngle + 0.025) % (Math.PI * 2);
+  const sweepGrad = ctx.createConicalGradient ? null : null;
+  
+  // Draw sweep as a wedge
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(radarAngle);
+  const sw = ctx.createLinearGradient(0, 0, r, 0);
+  sw.addColorStop(0, 'rgba(0,255,150,0.0)');
+  sw.addColorStop(1, 'rgba(0,255,150,0.4)');
+  
+  const sweepWidth = 0.4;
+  for (let a = 0; a < sweepWidth; a += 0.02) {
+    const alpha = 0.3 * (1 - a / sweepWidth);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, r, -a, 0.01);
+    ctx.fillStyle = `rgba(0,255,150,${alpha})`;
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Sweep line
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(radarAngle);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(r, 0);
+  ctx.strokeStyle = 'rgba(0,255,150,0.9)';
+  ctx.lineWidth = 1.5;
+  ctx.shadowBlur = 8;
+  ctx.shadowColor = '#00ff96';
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+
+  // Blips
+  for (let i = STATE.radarBlips.length - 1; i >= 0; i--) {
+    const b = STATE.radarBlips[i];
+    let angleDiff = radarAngle - b.spawnAngle;
+    while (angleDiff < 0) angleDiff += Math.PI * 2;
+    b.alpha = Math.max(0, 1 - angleDiff / (Math.PI * 2));
+    if (b.alpha <= 0) { STATE.radarBlips.splice(i,1); continue; }
+    
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+    const bc = b.type === 'hostile' ? `rgba(255,34,68,${b.alpha})` : `rgba(0,255,150,${b.alpha})`;
+    ctx.fillStyle = bc;
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = b.type === 'hostile' ? '#ff2244' : '#00ff96';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Blip marker
+    if (b.type === 'hostile' && b.alpha > 0.5) {
+      ctx.strokeStyle = `rgba(255,34,68,${b.alpha * 0.5})`;
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      ctx.moveTo(b.x - 6, b.y);
+      ctx.lineTo(b.x + 6, b.y);
+      ctx.moveTo(b.x, b.y - 6);
+      ctx.lineTo(b.x, b.y + 6);
+      ctx.stroke();
+    }
+  }
+
+  // Range rings labels
+  ctx.fillStyle = 'rgba(0,200,180,0.5)';
+  ctx.font = '9px Share Tech Mono';
+  for (let i = 1; i <= 4; i++) {
+    ctx.fillText(`${i * 100}nm`, cx + r * i/4 + 4, cy - 3);
+  }
+
+  // Center
+  ctx.beginPath();
+  ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+  ctx.fillStyle = '#00ff96';
+  ctx.shadowBlur = 10;
+  ctx.shadowColor = '#00ff96';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Info overlay
+  ctx.fillStyle = 'rgba(0,200,180,0.6)';
+  ctx.font = '9px Share Tech Mono';
+  ctx.fillText(`HDG: ${Math.floor(radarAngle * 180 / Math.PI)}°`, 10, 20);
+  ctx.fillText(`RNG: 400nm`, 10, 32);
+  ctx.fillText(`TGT: ${STATE.radarBlips.filter(b=>b.type==='hostile').length}`, 10, 44);
+
+  requestAnimationFrame(drawRadar);
+}
+
+// ============================================================
+// TOPOLOGY CANVAS
+// ============================================================
+const topoCanvas = document.getElementById('topoCanvas');
+const topoCtx = topoCanvas ? topoCanvas.getContext('2d') : null;
+
+function initTopo() {
+  if (!topoCanvas) return;
+  topoCanvas.width = topoCanvas.offsetWidth || 300;
+  topoCanvas.height = topoCanvas.offsetHeight || 160;
+  const W = topoCanvas.width, H = topoCanvas.height;
+  const nodes = [
+    {x:W/2,y:H/2,r:10,label:'CORE',color:'#00f5ff'},
+    {x:W*0.15,y:H*0.25,r:7,label:'FW1',color:'#00ff41'},
+    {x:W*0.85,y:H*0.25,r:7,label:'FW2',color:'#00ff41'},
+    {x:W*0.15,y:H*0.75,r:7,label:'DMZ',color:'#ffb400'},
+    {x:W*0.85,y:H*0.75,r:7,label:'DMZ2',color:'#ffb400'},
+    {x:W*0.35,y:H*0.1,r:5,label:'DB',color:'#cc00ff'},
+    {x:W*0.65,y:H*0.1,r:5,label:'API',color:'#cc00ff'},
+    {x:W*0.1,y:H*0.5,r:5,label:'VPN',color:'#0066ff'},
+    {x:W*0.9,y:H*0.5,r:5,label:'CDN',color:'#0066ff'},
+    {x:W*0.5,y:H*0.9,r:6,label:'SOC',color:'#ff2244'},
+  ];
+  const links = [[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[1,7],[2,8],[1,3],[2,4],[0,9]];
+  STATE.topoNodes = nodes;
+  STATE.topoLinks = links;
+  drawTopo();
+}
+
+let topoTick = 0;
+function drawTopo() {
+  if (!topoCtx || !topoCanvas) return;
+  const W = topoCanvas.width, H = topoCanvas.height;
+  topoTick++;
+  topoCtx.clearRect(0,0,W,H);
+  topoCtx.fillStyle = '#010810';
+  topoCtx.fillRect(0,0,W,H);
+  
+  // Links
+  for (const [a,b] of STATE.topoLinks) {
+    const n1 = STATE.topoNodes[a], n2 = STATE.topoNodes[b];
+    topoCtx.beginPath();
+    topoCtx.moveTo(n1.x, n1.y);
+    topoCtx.lineTo(n2.x, n2.y);
+    topoCtx.strokeStyle = 'rgba(0,180,255,0.3)';
+    topoCtx.lineWidth = 1;
+    topoCtx.stroke();
+    
+    // Packet animation
+    const t = ((topoTick * 0.01) + (a * 0.3)) % 1;
+    const px = n1.x + (n2.x - n1.x) * t;
+    const py = n1.y + (n2.y - n1.y) * t;
+    topoCtx.beginPath();
+    topoCtx.arc(px, py, 2, 0, Math.PI * 2);
+    topoCtx.fillStyle = '#00f5ff';
+    topoCtx.shadowBlur = 5;
+    topoCtx.shadowColor = '#00f5ff';
+    topoCtx.fill();
+    topoCtx.shadowBlur = 0;
+  }
+  
+  // Nodes
+  for (const n of STATE.topoNodes) {
+    topoCtx.beginPath();
+    topoCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    topoCtx.fillStyle = n.color + '33';
+    topoCtx.strokeStyle = n.color;
+    topoCtx.lineWidth = 1.5;
+    topoCtx.shadowBlur = 8;
+    topoCtx.shadowColor = n.color;
+    topoCtx.fill();
+    topoCtx.stroke();
+    topoCtx.shadowBlur = 0;
+    topoCtx.fillStyle = n.color;
+    topoCtx.font = '7px Share Tech Mono';
+    topoCtx.textAlign = 'center';
+    topoCtx.fillText(n.label, n.x, n.y + n.r + 8);
+    topoCtx.textAlign = 'left';
+  }
+  
+  setTimeout(drawTopo, 50);
+}
+
+// ============================================================
+// VELOCITY CHART
+// ============================================================
+const velCanvas = document.getElementById('velocityCanvas');
+const velCtx = velCanvas ? velCanvas.getContext('2d') : null;
+
+function drawVelocity() {
+  if (!velCtx || !velCanvas) return;
+  const W = velCanvas.offsetWidth || 300;
+  const H = velCanvas.offsetHeight || 120;
+  velCanvas.width = W;
+  velCanvas.height = H;
+  velCtx.clearRect(0,0,W,H);
+  velCtx.fillStyle = '#010810';
+  velCtx.fillRect(0,0,W,H);
+  
+  const data = STATE.velocityData;
+  const max = Math.max(...data, 10);
+  
+  // Grid
+  velCtx.strokeStyle = 'rgba(0,180,255,0.1)';
+  velCtx.lineWidth = 1;
+  for (let y = 0; y < H; y += H/4) {
+    velCtx.beginPath(); velCtx.moveTo(0,y); velCtx.lineTo(W,y); velCtx.stroke();
+  }
+  
+  // Area
+  velCtx.beginPath();
+  velCtx.moveTo(0, H);
+  for (let i = 0; i < data.length; i++) {
+    const x = (i / (data.length - 1)) * W;
+    const y = H - (data[i] / max) * H * 0.9;
+    if (i === 0) velCtx.lineTo(x, y);
+    else velCtx.lineTo(x, y);
+  }
+  velCtx.lineTo(W, H);
+  velCtx.closePath();
+  const aGrad = velCtx.createLinearGradient(0,0,0,H);
+  aGrad.addColorStop(0,'rgba(255,34,68,0.5)');
+  aGrad.addColorStop(1,'rgba(255,34,68,0.03)');
+  velCtx.fillStyle = aGrad;
+  velCtx.fill();
+  
+  // Line
+  velCtx.beginPath();
+  for (let i = 0; i < data.length; i++) {
+    const x = (i / (data.length - 1)) * W;
+    const y = H - (data[i] / max) * H * 0.9;
+    if (i === 0) velCtx.moveTo(x, y);
+    else velCtx.lineTo(x, y);
+  }
+  velCtx.strokeStyle = '#ff2244';
+  velCtx.lineWidth = 1.5;
+  velCtx.shadowBlur = 5;
+  velCtx.shadowColor = '#ff2244';
+  velCtx.stroke();
+  velCtx.shadowBlur = 0;
+  
+  // Label
+  velCtx.fillStyle = 'rgba(0,200,255,0.5)';
+  velCtx.font = '8px Share Tech Mono';
+  velCtx.fillText('THREAT VELOCITY', 5, 12);
+  velCtx.fillStyle = '#ff2244';
+  velCtx.fillText(`PEAK: ${max}`, W - 60, 12);
+}
+
+// ============================================================
+// ATTACK WAVE CANVAS
+// ============================================================
+const atkWaveCanvas = document.getElementById('attackWaveCanvas');
+const atkWaveCtx = atkWaveCanvas ? atkWaveCanvas.getContext('2d') : null;
+
+function drawAttackWave() {
+  if (!atkWaveCtx || !atkWaveCanvas) return;
+  const W = atkWaveCanvas.offsetWidth || 200;
+  const H = 40;
+  atkWaveCanvas.width = W;
+  atkWaveCanvas.height = H;
+  const ctx = atkWaveCtx;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#010810';
+  ctx.fillRect(0,0,W,H);
+  
+  if (STATE.currentAttack) {
+    const t = Date.now() / 1000;
+    ctx.beginPath();
+    for (let x = 0; x < W; x++) {
+      const y = H/2 + Math.sin(x * 0.08 + t * 5) * (H/3) * (0.5 + Math.random() * 0.2);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = STATE.currentAttack.color;
+    ctx.lineWidth = 1.5;
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = STATE.currentAttack.color;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  } else {
+    // Flat noise
+    ctx.beginPath();
+    for (let x = 0; x < W; x++) {
+      const y = H/2 + (Math.random() - 0.5) * 3;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(0,180,255,0.3)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  requestAnimationFrame(drawAttackWave);
+}
+
+// ============================================================
+// TIMELINE CANVAS
+// ============================================================
+function drawTimeline() {
+  const canvas = document.getElementById('timelineCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 600;
+  const H = 70;
+  canvas.width = W;
+  canvas.height = H;
+  
+  const data = STATE.timelineData;
+  const max = Math.max(...data, 5);
+  
+  ctx.fillStyle = '#010810';
+  ctx.fillRect(0,0,W,H);
+  
+  // Grid
+  ctx.strokeStyle = 'rgba(0,180,255,0.1)';
+  for (let x = 0; x < W; x += W/12) {
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.lineWidth=0.5; ctx.stroke();
+  }
+  
+  const bw = W / data.length;
+  for (let i = 0; i < data.length; i++) {
+    const bh = (data[i] / max) * H * 0.85;
+    const x = i * bw;
+    const y = H - bh;
+    const intensity = data[i] / max;
+    const r = Math.floor(255 * intensity);
+    const g = Math.floor(100 * (1 - intensity));
+    ctx.fillStyle = `rgba(${r},${g},68,0.7)`;
+    ctx.fillRect(x + 1, y, bw - 2, bh);
+  }
+  
+  ctx.fillStyle = 'rgba(0,200,255,0.4)';
+  ctx.font = '7px Share Tech Mono';
+  ctx.fillText('60 MIN AGO', 0, H - 2);
+  ctx.fillText('NOW', W - 25, H - 2);
+}
+
+// ============================================================
+// DONUT CHART
+// ============================================================
+function drawDonut() {
+  const canvas = document.getElementById('donutCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = 120, H = 120;
+  canvas.width = W; canvas.height = H;
+  
+  const sectors = [
+    {label:'DEFENSE',val:30,color:'#00f5ff'},
+    {label:'ENERGY',val:22,color:'#ffb400'},
+    {label:'FINANCE',val:18,color:'#cc00ff'},
+    {label:'GOVT',val:15,color:'#ff2244'},
+    {label:'TELECOM',val:10,color:'#00ff41'},
+    {label:'OTHER',val:5,color:'#0066ff'},
+  ];
+  
+  const total = sectors.reduce((a,s)=>a+s.val,0);
+  const cx = W/2, cy = H/2, r = 45, inner = 25;
+  let angle = -Math.PI/2;
+  
+  ctx.clearRect(0,0,W,H);
+  
+  for (const s of sectors) {
+    const sweep = (s.val / total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, angle, angle + sweep);
+    ctx.arc(cx, cy, inner, angle + sweep, angle, true);
+    ctx.closePath();
+    ctx.fillStyle = s.color + 'cc';
+    ctx.strokeStyle = '#010810';
+    ctx.lineWidth = 1.5;
+    ctx.fill();
+    ctx.stroke();
+    angle += sweep;
+  }
+  
+  // Center
+  ctx.fillStyle = '#010810';
+  ctx.beginPath(); ctx.arc(cx, cy, inner, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#00f5ff';
+  ctx.font = 'bold 9px Share Tech Mono';
+  ctx.textAlign = 'center';
+  ctx.fillText('TARGET', cx, cy - 2);
+  ctx.fillText('SECTORS', cx, cy + 9);
+  ctx.textAlign = 'left';
+  
+  // Legend
+  const legend = document.getElementById('donutLegend');
+  if (legend) {
+    legend.innerHTML = sectors.map(s => 
+      `<div class="dl-item"><div class="dl-dot" style="background:${s.color}"></div>${s.label} ${s.val}%</div>`
+    ).join('');
+  }
+}
+
+// ============================================================
+// THREAT ANALYSIS CHARTS
+// ============================================================
+function buildAnalysisCharts() {
+  // Attack vectors
+  const avChart = document.getElementById('attackVectorChart');
+  if (avChart) {
+    const attacks = [
+      {name:'PHISHING',val:89,cls:'r'},
+      {name:'ZERO-DAY',val:67,cls:'a'},
+      {name:'DDoS',val:134,cls:'c'},
+      {name:'RANSOMWARE',val:45,cls:'r'},
+      {name:'APT',val:28,cls:'p'},
+      {name:'SQLI',val:112,cls:'g'},
+    ];
+    avChart.innerHTML = attacks.map(a => `
+      <div class="bar-row">
+        <span class="bar-name">${a.name}</span>
+        <div class="bar-track"><div class="bar-fill-${a.cls}" style="width:${a.val/1.5}%"></div></div>
+        <span class="bar-num">${a.val}</span>
+      </div>`).join('');
+  }
+  
+  // Origin nations
+  const orChart = document.getElementById('originChart');
+  if (orChart) {
+    const origins = [
+      {name:'RUSSIA',val:38,cls:'r'},
+      {name:'CHINA',val:31,cls:'a'},
+      {name:'N.KOREA',val:14,cls:'p'},
+      {name:'IRAN',val:11,cls:'a'},
+      {name:'UNKNOWN',val:6,cls:'c'},
+    ];
+    orChart.innerHTML = origins.map(o => `
+      <div class="bar-row">
+        <span class="bar-name">${o.name}</span>
+        <div class="bar-track"><div class="bar-fill-${o.cls}" style="width:${o.val * 2.5}%"></div></div>
+        <span class="bar-num">${o.val}%</span>
+      </div>`).join('');
+  }
+  
+  // CVEs
+  const cveList = document.getElementById('cveList');
+  if (cveList) {
+    const cves = [
+      {id:'CVE-2025-8821',score:'CRITICAL 9.8',color:'#ff2244'},
+      {id:'CVE-2025-7734',score:'HIGH 8.5',color:'#ff6600'},
+      {id:'CVE-2024-51834',score:'HIGH 7.9',color:'#ffb400'},
+      {id:'CVE-2025-1122',score:'CRITICAL 9.1',color:'#ff2244'},
+      {id:'CVE-2024-49897',score:'MEDIUM 6.5',color:'#00f5ff'},
+    ];
+    cveList.innerHTML = cves.map(c => `
+      <div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #0a1a25;">
+        <span style="font-family:var(--fnt-mono);font-size:8px;color:var(--t1);">${c.id}</span>
+        <span style="font-family:var(--fnt-mono);font-size:8px;color:${c.color};">${c.score}</span>
+      </div>`).join('');
+  }
+  
+  // Response metrics
+  const rm = document.getElementById('responseMetrics');
+  if (rm) {
+    const metrics = [
+      {label:'MEAN TIME TO DETECT',val:'4.2 min',color:'#00f5ff'},
+      {label:'MEAN TIME TO RESPOND',val:'8.7 min',color:'#ffb400'},
+      {label:'CONTAINMENT RATE',val:'94.3%',color:'#00ff41'},
+      {label:'FALSE POSITIVE RATE',val:'2.1%',color:'#cc00ff'},
+      {label:'INCIDENTS TODAY',val:'47',color:'#ff2244'},
+    ];
+    rm.innerHTML = metrics.map(m => `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-family:var(--fnt-mono);font-size:8px;color:var(--t2);">${m.label}</span>
+        <span style="font-family:var(--fnt-mono);font-size:9px;color:${m.color};font-weight:bold;">${m.val}</span>
+      </div>`).join('');
+  }
+  
+  // Threat actors
+  const ta = document.getElementById('threatActors');
+  if (ta) {
+    const actors = [
+      {name:'LAZARUS GROUP',origin:'DPRK',type:'Nation-State',threat:'CRITICAL'},
+      {name:'APT28 (FANCY BEAR)',origin:'RUS',type:'Nation-State',threat:'CRITICAL'},
+      {name:'APT41',origin:'CHN',type:'Nation-State',threat:'HIGH'},
+      {name:'SANDWORM',origin:'RUS',type:'Nation-State',threat:'HIGH'},
+      {name:'CHARMING KITTEN',origin:'IRN',type:'Nation-State',threat:'HIGH'},
+    ];
+    ta.innerHTML = actors.map(a => `
+      <div style="padding:3px 0;border-bottom:1px solid #0a1a25;">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="font-family:var(--fnt-mono);font-size:8px;color:var(--r);">${a.name}</span>
+          <span style="font-family:var(--fnt-mono);font-size:7px;padding:1px 4px;border:1px solid ${a.threat==='CRITICAL'?'#ff2244':'#ffb400'};color:${a.threat==='CRITICAL'?'#ff2244':'#ffb400'};">${a.threat}</span>
+        </div>
+        <div style="font-family:var(--fnt-mono);font-size:7px;color:var(--t2);">${a.origin} | ${a.type}</div>
+      </div>`).join('');
+  }
+  
+  drawDonut();
+  drawTimeline();
+}
+
+// ============================================================
+// THREAT LIST
+// ============================================================
+const THREAT_TEMPLATES = [
+  {type:"ZERO-DAY EXPLOIT",sev:"critical",detail:"CVE-2025-8821 exploit chain detected targeting kernel",color:"#ff2244"},
+  {type:"APT INTRUSION",sev:"critical",detail:"APT-42 lateral movement detected on subnet 10.44.x",color:"#ff2244"},
+  {type:"DDoS FLOOD",sev:"high",detail:"SYN flood at 2.4Gbps targeting public-facing API",color:"#ffb400"},
+  {type:"RANSOMWARE",sev:"critical",detail:"File encryption detected on DOMAIN\\WORKSTATION-07",color:"#ff2244"},
+  {type:"CREDENTIAL THEFT",sev:"high",detail:"Kerberoasting attack against AD service accounts",color:"#ffb400"},
+  {type:"C2 BEACON",sev:"high",detail:"Cobalt Strike beacon on host 10.8.14.22 → 185.44.x.x",color:"#ffb400"},
+  {type:"DATA EXFIL",sev:"critical",detail:"8.4GB DNS tunnel exfiltration to malicious domain",color:"#ff2244"},
+  {type:"PHISHING WAVE",sev:"medium",detail:"Spear-phishing campaign targeting C-suite accounts",color:"#00f5ff"},
+  {type:"PORT SCAN",sev:"low",detail:"SYN stealth scan from 91.134.22.7 on all ports",color:"#204050"},
+  {type:"SUPPLY CHAIN",sev:"critical",detail:"Malicious package in CI/CD pipeline — build artifacts",color:"#ff2244"},
+  {type:"LATERAL MOVEMENT",sev:"high",detail:"Pass-the-Hash detected across 4 workstations",color:"#ffb400"},
+  {type:"BRUTE FORCE",sev:"medium",detail:"3,847 failed SSH attempts from botnet cluster",color:"#00f5ff"},
+];
+
+function buildThreats() {
+  const container = document.getElementById('threatsList');
+  if (!container) return;
+  const threats = [...THREAT_TEMPLATES].sort(() => Math.random() - 0.5).slice(0, 10);
+  container.innerHTML = threats.map((t,i) => `
+    <div class="threat-item ti-${t.sev}" onclick="openThreatModal('${t.type}','${t.detail}')">
+      <div class="ti-header">
+        <span class="ti-type" style="color:${t.color};">${t.type}</span>
+        <span class="ti-time">${randInt(0,59)}m ${randInt(0,59)}s</span>
+      </div>
+      <div class="ti-src" style="font-size:8px;">${t.detail}</div>
+      <div class="ti-detail">SRC: ${randomIP(true)} → DST: ${randomIP()}</div>
+      <div class="ti-bar"><div class="ti-bar-fill" style="width:${t.sev==='critical'?90:t.sev==='high'?70:45}%;background:${t.color};"></div></div>
+    </div>`).join('');
+  document.getElementById('threatCount').textContent = `${threats.length} ACTIVE`;
+}
+
+// ============================================================
+// INCIDENTS
+// ============================================================
+const INCIDENT_MSGS = [
+  {cls:'critical',sys:'FIREWALL',msg:'BLOCKED: Exploit attempt on port 443 from 185.220.101.x'},
+  {cls:'warn',sys:'IDS',msg:'ALERT: Anomalous outbound traffic pattern detected'},
+  {cls:'info',sys:'SOC',msg:'Analyst Team Alpha dispatched to investigate APT activity'},
+  {cls:'success',sys:'AI-PRED',msg:'Threat neutralized: Ransomware payload quarantined'},
+  {cls:'critical',sys:'AUTH',msg:'BREACH ATTEMPT: Admin credential stuffing — account locked'},
+  {cls:'info',sys:'SIEM',msg:'Correlation rule triggered: 12 events matched APT pattern'},
+  {cls:'warn',sys:'DNS',msg:'DNS poisoning attempt blocked — DNSSEC validation failed'},
+  {cls:'success',sys:'PATCH',msg:'Emergency patch deployed: CVE-2025-8821 mitigated'},
+  {cls:'critical',sys:'C&C',msg:'C2 communication detected: Blocking egress to 45.67.x.x'},
+  {cls:'info',sys:'HUNT',msg:'Threat hunt initiated: searching for Lazarus Group IoCs'},
+  {cls:'warn',sys:'MAIL',msg:'Phishing email blocked: 847 recipients protected'},
+  {cls:'success',sys:'EDR',msg:'Endpoint response: Malicious process tree terminated'},
+];
+
+function addIncident(cls, sys, msg) {
+  const list = document.getElementById('incidentsList');
+  if (!list) return;
+  const div = document.createElement('div');
+  div.className = `incident-item inc-${cls}`;
+  div.innerHTML = `<span class="inc-time">${fmtTime()}</span><span class="inc-msg">[${sys}] ${msg}</span>`;
+  list.insertBefore(div, list.firstChild);
+  while (list.children.length > 20) list.removeChild(list.lastChild);
+}
+
+function seedIncidents() {
+  for (const im of INCIDENT_MSGS) {
+    const div = document.createElement('div');
+    div.className = `incident-item inc-${im.cls}`;
+    const d = new Date(Date.now() - randInt(0, 3600000));
+    div.innerHTML = `<span class="inc-time">${d.toISOString().split('T')[1].split('.')[0]}Z</span><span class="inc-msg">[${im.sys}] ${im.msg}</span>`;
+    document.getElementById('incidentsList').appendChild(div);
+  }
+}
+
+// ============================================================
+// FIREWALL CONSOLE
+// ============================================================
+const PROTOS = ['TCP','UDP','ICMP','HTTP','HTTPS','DNS','SSH','FTP','SMTP','TLS'];
+const PORTS = [80,443,22,53,25,8080,3389,445,139,3306,1433,6379,27017];
+const FW_DETAILS = [
+  'SYN flood detected — packet rate exceeded threshold',
+  'Malformed packet header — depth inspection triggered',
+  'Known malicious IP — threat intelligence match',
+  'Port scan pattern — stealth SYN probe blocked',
+  'Encrypted C2 traffic signature matched',
+  'Normal HTTPS traffic — rule pass',
+  'DNS query — cached response returned',
+  'SSH brute force attempt — rate limit enforced',
+  'SQL injection pattern in HTTP payload',
+  'ICMP tunneling detected — blocked',
+  'TLS certificate mismatch — MITM indicator',
+  'Outbound data volume anomaly — DLP triggered',
+];
+
+function genFwRow() {
+  const r = Math.random();
+  const action = r < 0.55 ? 'ALLOW' : r < 0.80 ? 'DENY' : 'WARN';
+  const srcHostile = action !== 'ALLOW' || Math.random() < 0.1;
+  return {
+    action,
+    src: randomIP(srcHostile),
+    dst: randomIP(),
+    port: randItem(PORTS),
+    proto: randItem(PROTOS),
+    detail: randItem(FW_DETAILS),
+  };
+}
+
+function addFwRow() {
+  const row = genFwRow();
+  const container = document.getElementById('fwTraffic');
+  if (!container) return;
+  
+  if (row.action === 'ALLOW') STATE.fwAllow++;
+  else if (row.action === 'DENY') STATE.fwDeny++;
+  else STATE.fwWarn++;
+  
+  document.getElementById('fwAllow').textContent = STATE.fwAllow.toLocaleString();
+  document.getElementById('fwDeny').textContent = STATE.fwDeny.toLocaleString();
+  document.getElementById('fwWarn').textContent = STATE.fwWarn.toLocaleString();
+  document.getElementById('fwThroughput').textContent = `${(Math.random()*800+400).toFixed(0)} MB/s`;
+  
+  const div = document.createElement('div');
+  div.className = `fw-row fw-${row.action.toLowerCase()}`;
+  div.innerHTML = `
+    <span class="fw-col fw-action fw-action-${row.action}">${row.action}</span>
+    <span class="fw-col fw-src">${row.src}</span>
+    <span class="fw-col fw-dst">${row.dst}</span>
+    <span class="fw-col fw-port">:${row.port}</span>
+    <span class="fw-col fw-proto">${row.proto}</span>
+    <span class="fw-col fw-detail">${row.detail}</span>
+  `;
+  container.insertBefore(div, container.firstChild);
+  while (container.children.length > CFG.fwMaxRows) container.removeChild(container.lastChild);
+}
+
+// ============================================================
+// TERMINAL
+// ============================================================
+const TERM_MSGS = [
+  {cls:'info',sys:'AEGIS',msg:'Quantum encryption handshake established — AES-256-GCM'},
+  {cls:'warn',sys:'IDS',msg:'Anomaly score threshold exceeded: node 10.44.112.7 — score: 8.7'},
+  {cls:'critical',sys:'CORE',msg:'⚠ ZERO-DAY EXPLOIT DETECTED: CVE-2025-8821 — activating countermeasures'},
+  {cls:'success',sys:'FIREWALL',msg:'Rule 2847 triggered: dropped 1,240 packets from APT IP range'},
+  {cls:'info',sys:'SATELLITE',msg:'Uplink confirmed: KEYHOLE-17 — signal strength 98.4%'},
+  {cls:'debug',sys:'SOC',msg:'Threat hunt query returned 0 matches: MITRE ATT&CK T1003.001'},
+  {cls:'warn',sys:'AUTH',msg:'Multiple failed Kerberos pre-auth: svc_backup@domain.mil'},
+  {cls:'success',sys:'AI-PRED',msg:'Prediction model updated: 847 new IoCs ingested from OSINT'},
+  {cls:'critical',sys:'BREACH',msg:'ALERT: Data exfiltration attempt blocked — 4.2GB to 185.220.x'},
+  {cls:'info',sys:'SIGINT',msg:'ELINT intercept: encrypted traffic burst from sector ECHO-7'},
+  {cls:'success',sys:'EDR',msg:'Malware hash 3d4f8a... quarantined across 14 endpoints'},
+  {cls:'debug',sys:'SIEM',msg:'Correlation engine: 2,847 events processed — 12 incidents generated'},
+];
+
+function addTermLine(cls, sys, msg) {
+  const out = document.getElementById('terminalOutput');
+  if (!out) return;
+  const div = document.createElement('div');
+  div.className = `term-line term-${cls}`;
+  div.innerHTML = `<span class="term-time">${fmtTime()}</span><span class="term-sys">[${sys}]</span><span class="term-msg">${msg}</span>`;
+  out.appendChild(div);
+  while (out.children.length > CFG.termMaxLines) out.removeChild(out.firstChild);
+  out.scrollTop = out.scrollHeight;
+}
+
+function seedTerminal() {
+  addTermLine('info','AEGIS','=== ADVANCED ELECTRONIC GLOBAL INTELLIGENCE SYSTEM — ONLINE ===');
+  addTermLine('success','CORE','All subsystems nominal — kernel secure boot verified');
+  addTermLine('info','NET','Network interfaces up: eth0 (WAN), eth1 (LAN), tun0 (VPN)');
+  addTermLine('info','CRYPTO','Quantum key exchange complete — session keys rotated');
+  addTermLine('warn','THREAT','Elevated threat posture detected — all teams on STANDBY');
+  addTermLine('info','SAT','Satellite constellation sync: 12/14 birds online');
+  addTermLine('success','HUNT','Automated threat hunt initiated — scanning 4,200 endpoints');
+  addTermLine('info','AEGIS','Type \'help\' for available commands');
+}
+
+// Terminal input
+document.getElementById('termInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    const cmd = this.value.trim().toLowerCase();
+    addTermLine('info', 'OPERATOR', `$ ${this.value}`);
+    this.value = '';
+    processCommand(cmd);
+  }
+});
+
+function processCommand(cmd) {
+  const cmds = {
+    help: () => {
+      addTermLine('info','AEGIS','Available commands: status | threats | scan | trace <ip> | lockdown | clear | help');
+    },
+    status: () => {
+      addTermLine('success','SYS','All systems operational — 2,847 nodes online');
+      addTermLine('info','FW','Firewall NGX-9: ACTIVE — ' + (STATE.fwDeny + STATE.fwWarn) + ' threats blocked');
+      addTermLine('info','THREAT','Active threat count: ' + document.getElementById('threatCount').textContent);
+    },
+    threats: () => {
+      addTermLine('warn','THREAT','Current threat level: ' + STATE.threatLevel);
+      addTermLine('critical','APT','APT-42 active — lateral movement on subnet 10.44.x.x');
+      addTermLine('warn','ZERO-DAY','CVE-2025-8821 exploit chain — partial mitigation active');
+    },
+    scan: () => {
+      addTermLine('info','SCAN','Initiating deep packet inspection scan...');
+      setTimeout(() => addTermLine('warn','SCAN','Scan complete: 14 anomalous hosts found'), 1200);
+      setTimeout(() => addTermLine('critical','SCAN','ALERT: 2 confirmed C2 beacons detected — isolating hosts'), 2400);
+    },
+    lockdown: () => {
+      addTermLine('critical','CORE','⚠ LOCKDOWN INITIATED — all non-essential traffic blocked');
+      addTermLine('warn','FW','Firewall rule set switched to EMERGENCY PROFILE');
+      document.getElementById('breachOverlay').classList.add('show');
+      setTimeout(() => document.getElementById('breachOverlay').classList.remove('show'), 3000);
+    },
+    clear: () => {
+      document.getElementById('terminalOutput').innerHTML = '';
+      addTermLine('info','AEGIS','Terminal cleared');
+    },
+  };
+  
+  const parts = cmd.split(' ');
+  if (parts[0] === 'trace') {
+    const ip = parts[1] || '0.0.0.0';
+    addTermLine('info','TRACE',`Initiating trace route for ${ip}...`);
+    setTimeout(() => addTermLine('warn','TRACE',`Hop 1: 10.0.0.1 (1ms) → Hop 2: 185.x.x.x (23ms)`), 800);
+    setTimeout(() => addTermLine('critical','TRACE',`Origin identified: AS47583 — Threat actor infrastructure`), 1600);
+    return;
+  }
+  
+  if (cmds[parts[0]]) {
+    cmds[parts[0]]();
+  } else if (cmd) {
+    addTermLine('warn','AEGIS',`Unknown command: '${parts[0]}' — type 'help'`);
+  }
+}
+
+// ============================================================
+// DRONE PANEL
+// ============================================================
+function buildDronePanel() {
+  const list = document.getElementById('droneList');
+  if (!list) return;
+  list.innerHTML = DRONE_DATA.map(d => {
+    const batColor = d.bat > 60 ? '#00ff41' : d.bat > 30 ? '#ffb400' : '#ff2244';
+    return `
+    <div class="drone-item drone-status-${d.status}" style="margin-bottom:3px;">
+      <div class="di-top">
+        <span class="di-name">${d.name}</span>
+        <span class="di-id">${d.id}</span>
+      </div>
+      <div class="di-stats">
+        <div class="di-stat"><span class="l">ALT: </span><span class="v">${d.alt}</span></div>
+        <div class="di-stat"><span class="l">SPD: </span><span class="v">${d.speed}</span></div>
+        <div class="di-stat"><span class="l">LAT: </span><span class="v">${d.lat.toFixed(1)}°N</span></div>
+        <div class="di-stat"><span class="l">LON: </span><span class="v">${d.lon.toFixed(1)}°E</span></div>
+      </div>
+      <div class="di-mission">${d.mission}</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-family:var(--fnt-mono);font-size:7px;color:var(--t2);width:20px;">BAT</span>
+        <div class="di-battery" style="flex:1;"><div class="di-battery-fill" style="width:${d.bat}%;background:${batColor};"></div></div>
+        <span style="font-family:var(--fnt-mono);font-size:8px;color:${batColor};">${d.bat}%</span>
+      </div>
+      <div>
+        <button class="drone-btn" onclick="droneAction('${d.id}','recall')">RTB</button>
+        <button class="drone-btn" onclick="droneAction('${d.id}','orbit')">ORBIT</button>
+        <button class="drone-btn" onclick="droneAction('${d.id}','recon')">RECON</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function droneAction(id, action) {
+  const drone = DRONE_DATA.find(d => d.id === id);
+  if (!drone) return;
+  const actions = {
+    recall: `Drone ${id} recalling to base — ETA 24min`,
+    orbit: `Drone ${id} entering holding orbit at current position`,
+    recon: `Drone ${id} tasked: ISR collection package activated`,
+  };
+  addTermLine('info','DRONE',actions[action]);
+  addIncident('info','DRONE',actions[action]);
+}
+
+// ============================================================
+// NAVAL PANEL
+// ============================================================
+function buildNavalPanel() {
+  const list = document.getElementById('navalList');
+  if (!list) return;
+  list.innerHTML = NAVAL_DATA.map(v => `
+    <div class="naval-item" style="margin-bottom:3px;">
+      <div class="ni-header">
+        <div>
+          <span class="ship-icon">⚓</span>
+          <span class="ni-name">${v.name}</span>
+        </div>
+        <span style="font-family:var(--fnt-mono);font-size:7px;padding:2px 5px;border:1px solid var(--c);color:var(--c);">${v.status}</span>
+      </div>
+      <div class="ni-class" style="margin-bottom:4px;">${v.class} — ${v.id}</div>
+      <div class="ni-stats">
+        <div class="ni-stat">HDG: <span class="v">${v.heading}</span></div>
+        <div class="ni-stat">BRG: <span class="v">${v.bearing}</span></div>
+        <div class="ni-stat">SPD: <span class="v">${v.speed}</span></div>
+        <div class="ni-stat">POS: <span class="v">${Math.abs(v.lat).toFixed(1)}°${v.lat>0?'N':'S'} ${Math.abs(v.lon).toFixed(1)}°${v.lon>0?'E':'W'}</span></div>
+      </div>
+    </div>`).join('');
+}
+
+// ============================================================
+// AIRFORCE PANEL
+// ============================================================
+function buildAirforcePanel() {
+  const list = document.getElementById('airforceList');
+  if (!list) return;
+  list.innerHTML = AIRFORCE_DATA.map(a => {
+    const fuelColor = parseInt(a.fuel) > 50 ? '#00ff41' : parseInt(a.fuel) > 25 ? '#ffb400' : '#ff2244';
+    return `
+    <div class="af-item" style="margin-bottom:3px;">
+      <div class="afi-header">
+        <span class="afi-name">✈ ${a.name}</span>
+        <span class="afi-type">${a.type}</span>
+      </div>
+      <div style="font-family:var(--fnt-mono);font-size:7px;color:var(--a);margin-bottom:3px;">${a.mission}</div>
+      <div class="afi-stats">
+        <div class="afi-stat"><span class="v">${a.alt}</span>ALTITUDE</div>
+        <div class="afi-stat"><span class="v" style="color:${fuelColor};">${a.fuel}</span>FUEL</div>
+        <div class="afi-stat"><span class="v" style="color:var(--c);">${a.status.split(' ')[0]}</span>STATUS</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// SYSTEM STATS ANIMATION
+// ============================================================
+function animateStats() {
+  const cpu = Math.floor(55 + Math.random() * 35);
+  const mem = Math.floor(40 + Math.random() * 25);
+  const net = Math.floor(70 + Math.random() * 25);
+  const db = Math.floor(85 + Math.random() * 12);
+  
+  document.getElementById('cpuBar').style.width = cpu + '%';
+  document.getElementById('cpuVal').textContent = cpu + '%';
+  document.getElementById('memBar').style.width = mem + '%';
+  document.getElementById('memVal').textContent = mem + '%';
+  document.getElementById('netBar').style.width = net + '%';
+  document.getElementById('netVal').textContent = net + '%';
+  document.getElementById('dbBar').style.width = db + '%';
+  document.getElementById('dbVal').textContent = db + '%';
+  
+  // Nodes
+  const nodes = 2800 + randInt(0, 100);
+  document.getElementById('nodesVal').textContent = nodes.toLocaleString();
+  const pps = (0.8 + Math.random() * 0.8).toFixed(1);
+  document.getElementById('ppsVal').textContent = pps + 'M';
+  
+  // Counters
+  const atkMin = randInt(35, 65);
+  document.getElementById('atkPerMin').textContent = atkMin;
+  const neutralized = parseInt(document.getElementById('threatsNeutralized').textContent.replace(',','')) + randInt(0, 3);
+  document.getElementById('threatsNeutralized').textContent = neutralized.toLocaleString();
+}
+
+// ============================================================
+// ATTACK SIMULATION
+// ============================================================
+document.getElementById('attackGrid').addEventListener('click', function(e) {
+  const btn = e.target.closest('.atk-btn');
+  if (!btn) return;
+  
+  const attackId = btn.dataset.attack;
+  const attack = ATTACK_TYPES.find(a => a.id === attackId);
+  if (!attack) return;
+  
+  // Visual feedback
+  document.querySelectorAll('.atk-btn').forEach(b => b.classList.remove('active-attack'));
+  btn.classList.add('active-attack');
+  STATE.currentAttack = attack;
+  
+  document.getElementById('atkStatus').innerHTML = `<span style="color:${attack.color};">▶ SIMULATING: ${attack.name}</span>`;
+  
+  // Spawn multiple attack arcs
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => spawnAttackArc(), i * 600);
+  }
+  
+  // Add to velocity data
+  STATE.velocityData.push(50 + attack.severity * 10 + Math.random() * 20);
+  STATE.velocityData.shift();
+  
+  // Trigger alerts
+  const msgs = {
+    ddos: {detail:'SYN flood 4.8Gbps detected on perimeter\n  <span class="key">SOURCE:</span> 847-node botnet across 23 countries\n  <span class="key">TARGET:</span> Public API gateway\n  <span class="key">STATUS:</span> Rate limiting & scrubbing active\n  <span class="key">MITIGATION:</span> 94% traffic scrubbed'},
+    apt: {detail:'Advanced Persistent Threat intrusion sequence\n  <span class="key">ACTOR:</span> APT-42 (Lazarus Group)\n  <span class="key">TECHNIQUE:</span> T1566.001 — Spearphishing\n  <span class="key">STAGE:</span> Lateral movement in progress\n  <span class="key">SYSTEMS AT RISK:</span> 14 endpoints compromised'},
+    zeroday: {detail:'Zero-Day exploit chain active in production\n  <span class="key">CVE:</span> CVE-2025-8821 (CVSS: 9.8 CRITICAL)\n  <span class="key">VECTOR:</span> Remote code execution via heap overflow\n  <span class="key">SCOPE:</span> All unpatched Windows Server 2022 nodes\n  <span class="key">ACTION:</span> Emergency patch deployment initiated'},
+    ransomware: {detail:'Ransomware encryption detected across network\n  <span class="key">FAMILY:</span> BlackCat/ALPHV variant\n  <span class="key">ENCRYPTED:</span> 234 files in 12 minutes\n  <span class="key">RANSOM:</span> 450 BTC demand detected\n  <span class="key">CONTAINMENT:</span> Isolating affected segments'},
+    sqli: {detail:'SQL injection attack on database tier\n  <span class="key">TARGET:</span> PostgreSQL prod-db-01\n  <span class="key">PAYLOAD:</span> UNION-based blind SQLi\n  <span class="key">RISK:</span> Potential PII data exposure\n  <span class="key">STATUS:</span> WAF blocking 98% of attempts'},
+    mitm: {detail:'Man-in-the-Middle attack intercepting TLS\n  <span class="key">METHOD:</span> SSL stripping via ARP poisoning\n  <span class="key">VICTIMS:</span> 7 sessions intercepted\n  <span class="key">DATA:</span> Credentials & session tokens at risk\n  <span class="key">RESPONSE:</span> HSTS enforcement activated'},
+    supplychain: {detail:'Supply chain compromise detected in CI/CD\n  <span class="key">VECTOR:</span> Malicious npm package v2.1.4\n  <span class="key">IMPACT:</span> Backdoor in 3 production builds\n  <span class="key">DOWNLOADS:</span> 12,847 affected installs\n  <span class="key">ACTION:</span> All builds halted — audit initiated'},
+    nationstate: {detail:'Nation-State Advanced Persistent Threat\n  <span class="key">ACTOR:</span> SANDWORM (GRU Unit 74455)\n  <span class="key">CAPABILITY:</span> CRASHOVERRIDE ICS malware\n  <span class="key">TARGETS:</span> Critical infrastructure — POWER GRID\n  <span class="key">SEVERITY:</span> NATIONAL SECURITY THREAT LEVEL'},
+  };
+  
+  const modalData = msgs[attackId];
+  if (modalData) {
+    document.getElementById('alertModalBody').innerHTML = `<pre style="line-height:2;">${modalData.detail}</pre>`;
+    document.getElementById('alertModal').classList.add('show');
+    if (attack.severity >= 4) {
+      document.getElementById('breachOverlay').classList.add('show');
+      setTimeout(() => document.getElementById('breachOverlay').classList.remove('show'), 1500);
+    }
+  }
+  
+  addTermLine('critical','ATK-SIM',`Attack simulation launched: ${attack.name}`);
+  addIncident('critical','ATK-SIM',`Simulation active: ${attack.name} — Monitoring responses`);
+  
+  setTimeout(() => {
+    btn.classList.remove('active-attack');
+    STATE.currentAttack = null;
+    document.getElementById('atkStatus').textContent = '— SIMULATION COMPLETE —';
+    document.getElementById('atkStatus').style.color = 'var(--g)';
+    setTimeout(() => document.getElementById('atkStatus').style.color = 'var(--t2)', 3000);
+    addTermLine('success','DEFENSE',`Countermeasures engaged: ${attack.name} simulation ended`);
+  }, 8000);
+});
+
+function respondToThreat(action) {
+  document.getElementById('alertModal').classList.remove('show');
+  const responses = {
+    defend: {cls:'success',msg:'Defense protocols activated — threat being contained'},
+    trace: {cls:'info',msg:'Trace & isolate initiated — threat actor attribution in progress'},
+    dismiss: {cls:'warn',msg:'Threat acknowledged — monitoring continues'},
+  };
+  const r = responses[action];
+  addTermLine(r.cls,'RESPONSE',r.msg);
+  addIncident(r.cls,'RESPONSE',r.msg);
+}
+
+function openThreatModal(type, detail) {
+  document.getElementById('alertModalBody').innerHTML = `
+    <pre style="line-height:1.8;">  <span class="key">TYPE:</span> ${type}
+  <span class="key">DETAIL:</span> ${detail}
+  <span class="key">SEVERITY:</span> CRITICAL
+  <span class="key">TIME:</span> ${fmtTime()}
+  <span class="key">STATUS:</span> ACTIVE — RESPONSE REQUIRED</pre>`;
+  document.getElementById('alertModal').classList.add('show');
+}
+
+function toggleDef(el) {
+  el.classList.toggle('off');
+  const name = el.parentElement.querySelector('.def-name').textContent;
+  const status = el.parentElement.querySelector('.def-status');
+  if (el.classList.contains('off')) {
+    status.textContent = 'DISABLED';
+    status.className = 'def-status ds-breach';
+    addTermLine('critical','DEFENSE',`⚠ ${name} DISABLED — Security posture degraded`);
+    addIncident('critical','DEFENSE',`Defense system disabled: ${name}`);
+  } else {
+    status.textContent = 'ACTIVE';
+    status.className = 'def-status ds-active';
+    addTermLine('success','DEFENSE',`${name} re-enabled — Security posture restored`);
+    addIncident('success','DEFENSE',`Defense system restored: ${name}`);
+  }
+}
+
+// ============================================================
+// TAB SYSTEM
+// ============================================================
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    this.classList.add('active');
+    const pane = document.getElementById('pane-' + this.dataset.tab);
+    if (pane) {
+      pane.classList.add('active');
+      if (this.dataset.tab === 'radar') {
+        resizeRadarCanvas();
+      } else if (this.dataset.tab === 'worldmap') {
+        resizeMapCanvas();
+      } else if (this.dataset.tab === 'cyberops') {
+        setTimeout(() => { initTopo(); }, 100);
+      } else if (this.dataset.tab === 'analysis') {
+        setTimeout(() => { buildAnalysisCharts(); drawTimeline(); }, 100);
+      }
+    }
+  });
+});
+
+document.querySelectorAll('.r-tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.r-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.r-tab-pane').forEach(p => p.classList.remove('active'));
+    this.classList.add('active');
+    const pane = document.getElementById('rpane-' + this.dataset.rtab);
+    if (pane) pane.classList.add('active');
+  });
+});
+
+// ============================================================
+// RANDOM INTERVALS
+// ============================================================
+function setupIntervals() {
+  // Spawn attack arcs
+  setInterval(spawnAttackArc, 2500);
+  // Radar blips
+  setInterval(spawnRadarBlip, 1200);
+  // FW rows
+  setInterval(addFwRow, 280);
+  // Stats
+  setInterval(animateStats, 2000);
+  // Terminal messages
+  setInterval(() => {
+    const msg = randItem(TERM_MSGS);
+    addTermLine(msg.cls, msg.sys, msg.msg);
+  }, 4500);
+  // Incidents
+  setInterval(() => {
+    const inc = randItem(INCIDENT_MSGS);
+    addIncident(inc.cls, inc.sys, inc.msg);
+  }, 6000);
+  // Timeline
+  setInterval(() => {
+    STATE.timelineData.push(randInt(2, 15));
+    STATE.timelineData.shift();
+    drawTimeline();
+  }, 3000);
+  // Velocity
+  setInterval(() => {
+    STATE.velocityData.push(randInt(5, 40));
+    STATE.velocityData.shift();
+    drawVelocity();
+  }, 1000);
+  // Rebuild threats periodically
+  setInterval(buildThreats, 30000);
+  // Random breach flash
+  setInterval(() => {
+    if (Math.random() < 0.08) {
+      document.getElementById('breachOverlay').classList.add('show');
+      setTimeout(() => document.getElementById('breachOverlay').classList.remove('show'), 800);
+    }
+  }, 10000);
+}
+
+// ============================================================
+// RESIZE
+// ============================================================
+function handleResize() {
+  resizeMapCanvas();
+  resizeRadarCanvas();
+}
+window.addEventListener('resize', handleResize);
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  resizeMapCanvas();
+  resizeRadarCanvas();
+  buildThreats();
+  seedIncidents();
+  buildDronePanel();
+  buildNavalPanel();
+  buildAirforcePanel();
+  buildAnalysisCharts();
+  seedTerminal();
+  setupIntervals();
+  drawWorldMap();
+  drawRadar();
+  drawAttackWave();
+  
+  // Initial attacks
+  for (let i = 0; i < 6; i++) {
+    setTimeout(spawnAttackArc, i * 500);
+  }
+  for (let i = 0; i < 12; i++) {
+    setTimeout(spawnRadarBlip, i * 300);
+  }
+  
+  // Initial FW rows
+  for (let i = 0; i < CFG.fwMaxRows; i++) {
+    addFwRow();
+  }
+  
+  // Draw charts
+  setTimeout(() => {
+    initTopo();
+    drawVelocity();
+  }, 300);
+}
+
+window.addEventListener('load', init);
+</script>
+</body>
+</html>
